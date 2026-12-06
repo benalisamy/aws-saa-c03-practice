@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-canvas: 255 255 255;
+    --bg-sidebar: 247 246 243;
+    --bg-surface: 255 255 255;
+    --bg-subtle: 241 239 234;
+    --border-subtle: 232 230 225;
+    --border-strong: 212 208 200;
+    --text-primary: 26 25 24;
+    --text-secondary: 92 90 85;
+    --text-muted: 138 135 128;
+    --accent: 194 109 0;
+    --accent-hover: 161 88 0;
+    --accent-fg: 255 255 255;
+  }
+
+  .dark {
+    --bg-canvas: 17 17 16;
+    --bg-sidebar: 24 24 23;
+    --bg-surface: 24 24 23;
+    --bg-subtle: 35 35 33;
+    --border-subtle: 43 43 40;
+    --border-strong: 64 64 59;
+    --text-primary: 242 241 238;
+    --text-secondary: 163 161 156;
+    --text-muted: 120 118 113;
+    --accent: 229 148 36;
+    --accent-hover: 242 169 59;
+    --accent-fg: 17 17 16;
+  }
+
+  body {
+    @apply bg-canvas text-ink antialiased font-sans transition-colors duration-200;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+/* Subtle scrollbar aligned with canvas tokens */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgb(var(--bg-canvas));
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--border-strong));
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--text-muted));
+}

@@ -1,0 +1,847 @@
+[
+  {
+    "category": "Storage & Data Protection",
+    "title": "Amazon S3 Storage Classes Deep Dive",
+    "overview": "Understanding the cost, latency, minimum storage duration, and retrieval fees across Amazon S3 storage classes is essential for AWS Solutions Architect Associate.",
+    "comparisonTable": [
+      {
+        "class": "S3 Standard",
+        "latency": "Milliseconds",
+        "minDays": "None",
+        "retrievalFee": "None",
+        "bestFor": "Active, frequently accessed data, websites, mobile apps"
+      },
+      {
+        "class": "S3 Intelligent-Tiering",
+        "latency": "Milliseconds",
+        "minDays": "None",
+        "retrievalFee": "None ($0.0025/1k obj monitoring)",
+        "bestFor": "Data with unknown or changing access patterns"
+      },
+      {
+        "class": "S3 Standard-IA",
+        "latency": "Milliseconds",
+        "minDays": "30 days",
+        "retrievalFee": "Yes (per GB)",
+        "bestFor": "Infrequent access, backups, DR, needed in milliseconds"
+      },
+      {
+        "class": "S3 One Zone-IA",
+        "latency": "Milliseconds",
+        "minDays": "30 days",
+        "retrievalFee": "Yes (per GB)",
+        "bestFor": "Secondary non-critical backups stored in 1 AZ (risk of loss)"
+      },
+      {
+        "class": "S3 Glacier Instant",
+        "latency": "Milliseconds",
+        "minDays": "90 days",
+        "retrievalFee": "Yes (higher per GB)",
+        "bestFor": "Archives accessed once a quarter needing millisecond speed"
+      },
+      {
+        "class": "S3 Glacier Flexible",
+        "latency": "Minutes to hours",
+        "minDays": "90 days",
+        "retrievalFee": "Yes (Expedited 1-5m, Std 3-5h, Bulk 5-12h)",
+        "bestFor": "Archived data, annual reports, regulatory audits"
+      },
+      {
+        "class": "S3 Glacier Deep Archive",
+        "latency": "12 to 48 hours",
+        "minDays": "180 days",
+        "retrievalFee": "Yes (Std 12h, Bulk 48h)",
+        "bestFor": "Lowest cost storage for 7-10 year compliance records"
+      }
+    ],
+    "keyTakeaways": [
+      "If the question states 'archive' + 'millisecond access' -> S3 Glacier Instant Retrieval.",
+      "If the question states 'lowest cost in AWS' + 'hours retrieval acceptable' -> S3 Glacier Deep Archive.",
+      "S3 Object Lock Compliance Mode: Nobody (not even AWS Root) can delete or overwrite objects until the retention period expires."
+    ]
+  },
+  {
+    "category": "Storage & Data Protection",
+    "title": "Amazon EBS Volume Types & Performance Guide",
+    "overview": "Decision matrix for Amazon EBS block storage based on IOPS, throughput, volume size, and enterprise durability requirements.",
+    "comparisonTable": [
+      {
+        "class": "General Purpose (gp3)",
+        "latency": "Single-digit ms",
+        "minDays": "3,000 IOPS baseline",
+        "retrievalFee": "125 MB/s baseline",
+        "bestFor": "Standard boot volumes, virtual desktops, medium databases, dev/test"
+      },
+      {
+        "class": "General Purpose (gp2)",
+        "latency": "Single-digit ms",
+        "minDays": "3 IOPS/GB (burst 3k)",
+        "retrievalFee": "128–250 MB/s",
+        "bestFor": "Legacy volume type; gp3 is 20% cheaper with decoupled IOPS/storage"
+      },
+      {
+        "class": "Provisioned IOPS (io2)",
+        "latency": "Sub-millisecond",
+        "minDays": "Up to 64,000 IOPS",
+        "retrievalFee": "1,000 MB/s",
+        "bestFor": "Mission-critical OLTP, SAP HANA, Oracle, 99.999% durability (100x gp3)"
+      },
+      {
+        "class": "io2 Block Express",
+        "latency": "Sub-millisecond",
+        "minDays": "Up to 256,000 IOPS",
+        "retrievalFee": "4,000 MB/s",
+        "bestFor": "Maximum throughput and IOPS for large RDBMS workloads on Nitro instances"
+      },
+      {
+        "class": "Throughput Optimized (st1)",
+        "latency": "HDD streaming",
+        "minDays": "500 IOPS max",
+        "retrievalFee": "Up to 500 MB/s",
+        "bestFor": "Big Data, Hadoop/EMR, Data Warehousing, large sequential I/O (cannot boot)"
+      },
+      {
+        "class": "Cold HDD (sc1)",
+        "latency": "HDD streaming",
+        "minDays": "250 IOPS max",
+        "retrievalFee": "Up to 250 MB/s",
+        "bestFor": "Lowest cost block storage for infrequently accessed sequential logs (cannot boot)"
+      }
+    ],
+    "keyTakeaways": [
+      "gp3 allows independently provisioning IOPS and throughput without resizing disk storage capacity.",
+      "Only gp2, gp3, io1, and io2 can be used as EC2 boot volumes. st1 and sc1 CANNOT be root volumes.",
+      "EBS Multi-Attach is supported ONLY on io1 and io2 volumes within the same Availability Zone.",
+      "EBS snapshots are point-in-time incremental backups stored durably in Amazon S3."
+    ]
+  },
+  {
+    "category": "Storage & Data Protection",
+    "title": "Amazon FSx File Systems Comparison Matrix",
+    "overview": "How to select the right specialized file storage service between Amazon EFS, FSx for Lustre, FSx for Windows, and FSx for NetApp ONTAP.",
+    "comparisonTable": [
+      {
+        "class": "Amazon EFS",
+        "latency": "Single-digit ms",
+        "minDays": "POSIX / NFSv4",
+        "retrievalFee": "Multi-AZ native",
+        "bestFor": "Linux workloads, containers (ECS/EKS/Lambda), web serving, content management"
+      },
+      {
+        "class": "FSx for Lustre",
+        "latency": "Sub-millisecond",
+        "minDays": "POSIX parallel FS",
+        "retrievalFee": "Hundreds of GB/s",
+        "bestFor": "High Performance Computing (HPC), Machine Learning, Big Data, linked directly to S3"
+      },
+      {
+        "class": "FSx for Windows",
+        "latency": "Single-digit ms",
+        "minDays": "SMB 2.0 to 3.1.1",
+        "retrievalFee": "Single-AZ or Multi-AZ",
+        "bestFor": "Native Windows apps, Active Directory integration, DFS Namespaces, SQL Server HA"
+      },
+      {
+        "class": "FSx for NetApp ONTAP",
+        "latency": "Sub-millisecond",
+        "minDays": "Multi-protocol (NFS/SMB/iSCSI)",
+        "retrievalFee": "Cross-Region snap",
+        "bestFor": "Enterprise migrations from on-prem NetApp, SnapMirror replication, data deduplication"
+      }
+    ],
+    "keyTakeaways": [
+      "FSx for Lustre can seamlessly read and write data directly to/from an Amazon S3 bucket with lazy-loading.",
+      "If the scenario mentions 'Active Directory', 'SMB protocol', or 'Windows ACLs' -> FSx for Windows File Server.",
+      "If the scenario requires multi-protocol (NFS + SMB + iSCSI) with storage deduplication -> FSx for NetApp ONTAP."
+    ]
+  },
+  {
+    "category": "Hybrid Migration & Data Transfer",
+    "title": "AWS Snow Family vs DataSync vs Storage Gateway",
+    "overview": "Choosing between online network-based data transfers and physical offline appliance shipments for hybrid cloud architectures.",
+    "comparisonTable": [
+      {
+        "class": "AWS DataSync",
+        "latency": "Network transfer",
+        "minDays": "Online via DX / VPN",
+        "retrievalFee": "Automated sync",
+        "bestFor": "Automated recurring file migration (NFS/SMB to S3/EFS/FSx), up to 10x faster than rsync"
+      },
+      {
+        "class": "Snowcone",
+        "latency": "Offline shipping",
+        "minDays": "8 TB / 14 TB (SSD)",
+        "retrievalFee": "Edge compute (EC2)",
+        "bestFor": "Edge computing, harsh environments, small migrations, can be shipped via courier"
+      },
+      {
+        "class": "Snowball Edge Storage",
+        "latency": "Offline shipping",
+        "minDays": "80 TB usable",
+        "retrievalFee": "Block & S3 storage",
+        "bestFor": "Large-scale data migrations (petabyte scale), local edge data collection & processing"
+      },
+      {
+        "class": "Snowball Edge Compute",
+        "latency": "Offline shipping",
+        "minDays": "42 TB usable + GPU",
+        "retrievalFee": "52 vCPUs / 104 vCPUs",
+        "bestFor": "Edge machine learning inference, harsh environments disconnected from AWS"
+      },
+      {
+        "class": "AWS Storage Gateway",
+        "latency": "Hybrid cache",
+        "minDays": "File / Volume / Tape",
+        "retrievalFee": "iSCSI / NFS / SMB",
+        "bestFor": "Ongoing seamless on-prem cache to S3; File Gateway (S3), Volume Gateway (EBS), Tape Gateway"
+      }
+    ],
+    "keyTakeaways": [
+      "If network transfer over Direct Connect takes > 1 week -> Order Snowball Edge devices.",
+      "AWS DataSync is strictly an ONLINE automated tool with built-in checksum verification and throttling.",
+      "Storage Gateway File Gateway provides seamless NFS/SMB caching for local on-prem applications to S3."
+    ]
+  },
+  {
+    "category": "Databases & In-Memory Caching",
+    "title": "RDS vs Aurora vs DynamoDB vs ElastiCache",
+    "overview": "How to choose the optimal database service based on transaction type (OLTP vs NoSQL vs In-Memory), replication latency, and global reach.",
+    "comparisonTable": [
+      {
+        "class": "Amazon RDS",
+        "latency": "Single-digit ms",
+        "minDays": "Multi-AZ for HA",
+        "retrievalFee": "Max 5 Read Replicas",
+        "bestFor": "Traditional relational databases (PostgreSQL, MySQL, Oracle, SQL Server)"
+      },
+      {
+        "class": "Amazon Aurora",
+        "latency": "Single-digit ms",
+        "minDays": "Multi-AZ built-in 6 copies",
+        "retrievalFee": "Up to 15 Read Replicas",
+        "bestFor": "High-performance enterprise relational, Aurora Serverless v2, Global DB (<1s DR)"
+      },
+      {
+        "class": "Amazon DynamoDB",
+        "latency": "Single-digit ms (μs with DAX)",
+        "minDays": "Multi-AZ by default",
+        "retrievalFee": "Global Tables (active-active)",
+        "bestFor": "NoSQL key-value & document store, massive scale, serverless"
+      },
+      {
+        "class": "ElastiCache Redis",
+        "latency": "Sub-millisecond (μs)",
+        "minDays": "Multi-AZ with failover",
+        "retrievalFee": "In-memory caching",
+        "bestFor": "Session storage, pub/sub, caching RDS/DynamoDB reads, leaderboards"
+      }
+    ],
+    "keyTakeaways": [
+      "RDS Multi-AZ is strictly for disaster recovery and high availability (standby cannot serve read queries).",
+      "Read Replicas are for read scalability and can span multiple regions.",
+      "Aurora Global Database replicates in < 1 second across regions and fails over in < 1 minute.",
+      "DynamoDB Accelerator (DAX) accelerates reads from milliseconds to microseconds without application query redesign."
+    ]
+  },
+  {
+    "category": "Networking & Content Delivery",
+    "title": "AWS Hybrid & Ingress Networking Differentiators",
+    "overview": "Decision matrix for connecting on-premises data centers, interconnecting VPCs, and accelerating global client traffic.",
+    "comparisonTable": [
+      {
+        "class": "VPC Peering",
+        "latency": "VPC network speed",
+        "minDays": "Non-transitive",
+        "retrievalFee": "Free setup & processing",
+        "bestFor": "Connecting 2 VPCs in same/different region with heavy direct traffic"
+      },
+      {
+        "class": "AWS Transit Gateway",
+        "latency": "Sub-ms routing",
+        "minDays": "Transitive hub-and-spoke",
+        "retrievalFee": "$0.05/hr + $0.02/GB processed",
+        "bestFor": "Interconnecting tens to thousands of VPCs and Direct Connect"
+      },
+      {
+        "class": "Gateway VPC Endpoint",
+        "latency": "AWS backbone",
+        "minDays": "Route table target",
+        "retrievalFee": "100% FREE",
+        "bestFor": "Private access to S3 and DynamoDB only; bypasses NAT Gateways"
+      },
+      {
+        "class": "Interface Endpoint (PrivateLink)",
+        "latency": "ENI private IP",
+        "minDays": "DNS alias target",
+        "retrievalFee": "Hourly + per-GB processed",
+        "bestFor": "Private access to 100+ AWS services or SaaS applications"
+      },
+      {
+        "class": "CloudFront vs Global Accelerator",
+        "latency": "Global edge PoPs",
+        "minDays": "CloudFront = HTTP Cache",
+        "retrievalFee": "Global Accel = TCP/UDP Anycast",
+        "bestFor": "CloudFront for web caching; Global Accelerator for instant failover / non-HTTP"
+      }
+    ],
+    "keyTakeaways": [
+      "Gateway VPC Endpoints are ONLY for S3 and DynamoDB and are completely FREE.",
+      "Interface VPC Endpoints (AWS PrivateLink) deploy an Elastic Network Interface (ENI) with a private IP in your VPC.",
+      "Transit Gateway supports multicast and transitive routing between VPCs and on-prem Direct Connect / VPN."
+    ]
+  },
+  {
+    "category": "Security, Identity & Compliance",
+    "title": "AWS IAM & Security Defense-in-Depth",
+    "overview": "Architectural mechanisms for credential management, privilege guardrails, and compliance enforcement across AWS Organizations.",
+    "comparisonTable": [
+      {
+        "class": "Service Control Policies (SCPs)",
+        "latency": "Account guardrail",
+        "minDays": "AWS Organizations",
+        "retrievalFee": "Does not grant permissions",
+        "bestFor": "Maximum permission boundaries for member accounts (cannot affect management account)"
+      },
+      {
+        "class": "IAM Permissions Boundary",
+        "latency": "IAM Entity guardrail",
+        "minDays": "Attached to User / Role",
+        "retrievalFee": "Delegated admin",
+        "bestFor": "Preventing developers from privilege escalation when creating roles"
+      },
+      {
+        "class": "AWS Secrets Manager",
+        "latency": "Single-digit ms API",
+        "minDays": "Auto-rotation built-in",
+        "retrievalFee": "$0.40/secret/month",
+        "bestFor": "Database passwords (RDS/Aurora), rotating credentials with native Lambda triggers"
+      },
+      {
+        "class": "SSM Parameter Store",
+        "latency": "Single-digit ms API",
+        "minDays": "Standard (Free) / Advanced",
+        "retrievalFee": "Free tier available",
+        "bestFor": "Configuration strings, plain text, license keys, SecureString with KMS"
+      },
+      {
+        "class": "AWS Security Hub",
+        "latency": "Near real-time ASFF",
+        "minDays": "Multi-account aggregation",
+        "retrievalFee": "CIS Benchmarks automated",
+        "bestFor": "Aggregating findings from GuardDuty, Inspector, Macie, IAM Access Analyzer"
+      }
+    ],
+    "keyTakeaways": [
+      "Effective permissions for an IAM entity are the INTERSECTION between the Identity Policy and the Permissions Boundary.",
+      "SCPs can NEVER restrict the AWS Organizations Management account.",
+      "Secrets Manager natively handles 30-day password rotations for Amazon RDS and Amazon Aurora."
+    ]
+  },
+  {
+    "category": "Governance & Well-Architected",
+    "title": "AWS Cloud Adoption Framework (AWS CAF) 6 Perspectives",
+    "overview": "Overview of the AWS Cloud Adoption Framework perspectives required for enterprise cloud transformation and governance.",
+    "comparisonTable": [
+      {
+        "class": "Business Perspective",
+        "latency": "Strategic",
+        "minDays": "Business Managers",
+        "retrievalFee": "Value realization",
+        "bestFor": "Aligning cloud investments with business outcomes, ROI, and commercial models"
+      },
+      {
+        "class": "People Perspective",
+        "latency": "Cultural",
+        "minDays": "HR / Leadership",
+        "retrievalFee": "Organizational change",
+        "bestFor": "Skills development, cloud fluency, training, and modernizing talent pools"
+      },
+      {
+        "class": "Governance Perspective",
+        "latency": "Organizational",
+        "minDays": "CIO / Program Mgt",
+        "retrievalFee": "Portfolio management",
+        "bestFor": "Cloud portfolio optimization, SLA management, and cloud financial governance (FinOps)"
+      },
+      {
+        "class": "Platform Perspective",
+        "latency": "Technical",
+        "minDays": "CTO / Architects",
+        "retrievalFee": "Cloud infrastructure",
+        "bestFor": "Designing target cloud architectures, migration factories, and modern provisioning pipelines"
+      },
+      {
+        "class": "Security Perspective",
+        "latency": "Governance",
+        "minDays": "CISO / Compliance",
+        "retrievalFee": "Zero trust / CIA triad",
+        "bestFor": "Data privacy, identity governance, vulnerability management, and audit readiness"
+      },
+      {
+        "class": "Operations Perspective",
+        "latency": "Operational",
+        "minDays": "Site Reliability / Ops",
+        "retrievalFee": "Observability / Runbooks",
+        "bestFor": "Monitoring, event management, disaster recovery runbooks, and automated patch management"
+      }
+    ],
+    "keyTakeaways": [
+      "AWS CAF splits into 2 focus areas: Business Capabilities (Business, People, Governance) and Technical Capabilities (Platform, Security, Operations).",
+      "Governance Perspective covers Cloud Financial Management (FinOps) and portfolio prioritization.",
+      "Operations Perspective covers SRE practices, incident management, and automated monitoring."
+    ]
+  },
+  {
+    "category": "Management, Monitoring & Governance",
+    "title": "AWS CloudTrail vs Amazon CloudWatch",
+    "overview": "Clear distinction between CloudWatch (performance metrics, alarms, application logs) and CloudTrail (API call auditing, compliance, security forensics, and user governance).",
+    "comparisonTable": [
+      {
+        "class": "Amazon CloudWatch",
+        "latency": "5m basic / 1m detailed",
+        "minDays": "15-month retention",
+        "retrievalFee": "Free basic tier, pay for detailed metrics & log ingestion",
+        "bestFor": "Performance monitoring, operational health, host resource alarms (CPU, RAM via agent), auto-scaling triggers"
+      },
+      {
+        "class": "CloudWatch Logs",
+        "latency": "5-second agent flush",
+        "minDays": "Configurable (indefinite)",
+        "retrievalFee": "$0.50/GB ingested",
+        "bestFor": "Aggregating application log files, system event logs, VPC Flow Logs, Lambda execution logs"
+      },
+      {
+        "class": "AWS CloudTrail",
+        "latency": "Delivered within 15 mins",
+        "minDays": "90-day event history free",
+        "retrievalFee": "Free for management events (1 copy); pay for data events & S3 storage",
+        "bestFor": "Governance, compliance, security auditing; records 'WHO did WHAT, WHEN, and from WHERE' via AWS API calls"
+      },
+      {
+        "class": "CloudTrail Insights",
+        "latency": "Near real-time anomaly detection",
+        "minDays": "Continuous analysis",
+        "retrievalFee": "Per insight event analyzed",
+        "bestFor": "Detecting unusual write management API spikes, brute-force console logins, or runaway automated scripts"
+      }
+    ],
+    "keyTakeaways": [
+      "Rule of thumb: CloudWatch = HOW resources are performing (health/metrics). CloudTrail = WHO made what API call (auditing/compliance).",
+      "CloudWatch Alarms can trigger Auto Scaling actions, EC2 reboot/recover actions, and SNS email/SMS notifications.",
+      "CloudTrail management events are delivered free for the first copy per region. Data events (e.g., S3 GetObject, Lambda Invoke) incur charges.",
+      "To retain audit logs permanently for multi-year compliance, configure a CloudTrail Trail delivering to an S3 bucket with Object Lock."
+    ]
+  },
+  {
+    "category": "Networking & VPC Endpoints",
+    "title": "VPC Endpoints Battlecard (Gateway vs Interface vs GWLB)",
+    "overview": "Definitive architectural guide for keeping traffic inside the private AWS backbone without traversing the public internet, comparing Gateway, Interface (PrivateLink), and Gateway Load Balancer endpoints.",
+    "comparisonTable": [
+      {
+        "class": "Gateway VPC Endpoint",
+        "latency": "AWS Backbone direct",
+        "minDays": "Route Table Target",
+        "retrievalFee": "100% FREE (No hourly fee, No data fee)",
+        "bestFor": "Private communication to Amazon S3 and Amazon DynamoDB ONLY. Does not require ENIs, IP addresses, or security groups."
+      },
+      {
+        "class": "Interface Endpoint (PrivateLink)",
+        "latency": "Single-digit ms",
+        "minDays": "Elastic Network Interface (ENI)",
+        "retrievalFee": "$0.01/hr per AZ + $0.01/GB data",
+        "bestFor": "Private connection to 100+ AWS services (SQS, SNS, Secrets Manager, etc.), SaaS products, or cross-account customer VPCs."
+      },
+      {
+        "class": "Gateway Load Balancer Endpoint",
+        "latency": "Sub-millisecond GENEVE",
+        "minDays": "Route Table Target via ENI",
+        "retrievalFee": "$0.01/hr + $0.004/GB",
+        "bestFor": "Routing all ingress/egress VPC traffic transparently through a fleet of 3rd-party security inspection / firewall virtual appliances."
+      }
+    ],
+    "keyTakeaways": [
+      "Gateway Endpoints ONLY support two services: Amazon S3 and Amazon DynamoDB. If any other service is required privately -> Interface Endpoint.",
+      "Gateway Endpoints are configured as targets in the VPC Route Table. Interface Endpoints create an ENI with a private IP and a private DNS name.",
+      "Gateway Endpoints are 100% completely FREE. Whenever S3 or DynamoDB is mentioned in a cost-optimization question, prefer Gateway Endpoints over NAT Gateway or Interface Endpoints.",
+      "Interface Endpoints can be accessed from on-premises over AWS Direct Connect or AWS Site-to-Site VPN; Gateway Endpoints CANNOT be directly accessed from on-prem."
+    ]
+  },
+  {
+    "category": "Compute & Storage Architecture",
+    "title": "Amazon EBS vs EC2 Instance Store",
+    "overview": "Persistent network-attached block storage versus high-speed ephemeral local NVMe storage on physical host hypervisors.",
+    "comparisonTable": [
+      {
+        "class": "Amazon EBS",
+        "latency": "Single-digit ms",
+        "minDays": "Independent persistence",
+        "retrievalFee": "Billed per GB-month + provisioned IOPS/throughput",
+        "bestFor": "Persistent root volumes, relational databases (RDS, self-hosted MySQL), transactional file storage surviving EC2 stop/start."
+      },
+      {
+        "class": "EC2 Instance Store",
+        "latency": "Ultra-low sub-millisecond",
+        "minDays": "Ephemeral (lost on stop/terminate)",
+        "retrievalFee": "Included free in instance price",
+        "bestFor": "Temporary buffers, high-speed scratch disks, Hadoop/HDFS worker scratch space, distributed caches, and replicated state machines (Cassandra, OpenSearch)."
+      }
+    ],
+    "keyTakeaways": [
+      "CRITICAL: Data on EC2 Instance Store is LOST when the instance is stopped, rebooted with OS shutdown, or terminated. Data persists ONLY across standard OS reboots.",
+      "EBS volumes persist independently of EC2 instances. You can detach an EBS volume from one instance and attach it to another in the same AZ.",
+      "EBS snapshots are incremental backups stored durably in Amazon S3.",
+      "If an exam question mentions 'highest possible disk IOPS' or 'temporary scratch processing with zero storage cost' -> EC2 Instance Store with local NVMe SSD."
+    ]
+  },
+  {
+    "category": "Databases & In-Memory Caching",
+    "title": "Amazon ElastiCache (Redis vs Memcached)",
+    "overview": "Deep dive into choosing between Redis and Memcached for in-memory caching, sub-millisecond database offloading, and distributed session management.",
+    "comparisonTable": [
+      {
+        "class": "ElastiCache Redis",
+        "latency": "Sub-millisecond (μs)",
+        "minDays": "Multi-AZ with auto-failover",
+        "retrievalFee": "Per node-hour",
+        "bestFor": "Complex data structures (Sorted Sets, Hashes, Lists, Bitmaps), Pub/Sub messaging, geospatial queries, Redis cluster mode (horizontal scaling up to 500 nodes)."
+      },
+      {
+        "class": "ElastiCache Memcached",
+        "latency": "Sub-millisecond (μs)",
+        "minDays": "Single-node per shard",
+        "retrievalFee": "Per node-hour",
+        "bestFor": "Pure simple key-value string caching, multithreaded compute engine, horizontal scaling across multiple independent nodes with auto-discovery."
+      }
+    ],
+    "keyTakeaways": [
+      "If the question mentions 'Multi-AZ with automatic failover', 'data persistence / snapshots', or 'sorted leaderboards' -> Choose Redis.",
+      "If the question mentions 'multithreading' or 'scaling memory horizontally with pure key-value caching' -> Choose Memcached.",
+      "Redis supports Read Replicas (up to 5 per primary). Memcached does not support replicas; each node holds a distinct partition of data.",
+      "Redis Cluster Mode Enabled allows partitioning data across up to 500 shards, scaling write and read throughput dynamically."
+    ]
+  },
+  {
+    "category": "Hybrid Migration & Data Transfer",
+    "title": "AWS DataSync vs AWS Storage Gateway",
+    "overview": "Definitive comparison between online active data synchronization (DataSync) and persistent hybrid on-premise storage tiering/caching (Storage Gateway).",
+    "comparisonTable": [
+      {
+        "class": "AWS DataSync",
+        "latency": "Automated network sync",
+        "minDays": "Up to 10 Gbps per agent",
+        "retrievalFee": "$0.0125 per GB transferred",
+        "bestFor": "Accelerated, scheduled one-time or recurring migrations from on-prem NAS/SAN (NFS/SMB) directly into S3, EFS, or FSx; 10x faster than open-source tools with built-in data integrity checks."
+      },
+      {
+        "class": "Storage Gateway (File Gateway)",
+        "latency": "Local low-latency cache",
+        "minDays": "NFS v3/v4.1 & SMB 2/3",
+        "retrievalFee": "Standard S3 pricing",
+        "bestFor": "Seamless local file share for on-premises enterprise applications needing transparent read/write cache to Amazon S3 buckets."
+      },
+      {
+        "class": "Storage Gateway (Volume Gateway)",
+        "latency": "iSCSI block storage",
+        "minDays": "Cached or Stored mode",
+        "retrievalFee": "EBS snapshot pricing",
+        "bestFor": "Block-level storage expansion with local low-latency cache (Cached mode) or primary local storage with automated cloud DR backup (Stored mode)."
+      },
+      {
+        "class": "Storage Gateway (Tape Gateway)",
+        "latency": "Virtual Tape Library (VTL)",
+        "minDays": "iSCSI VTL interface",
+        "retrievalFee": "Glacier / Deep Archive tier",
+        "bestFor": "Replacing expensive physical tape automation and offsite vault storage without modifying existing backup software (NetBackup, Veeam, Commvault)."
+      }
+    ],
+    "keyTakeaways": [
+      "DataSync is an ONLINE DATA TRANSFER ACCELERATOR. It synchronizes data and does not maintain persistent cached local storage.",
+      "Storage Gateway is a HYBRID CLOUD STORAGE BRIDGE. It maintains local caches for continuous, transparent read/write access.",
+      "If the question asks to replace tape drives for 10-year archiving without altering backup software -> Tape Gateway with S3 Glacier Deep Archive.",
+      "DataSync automatically verifies file integrity using checksums at rest and in transit."
+    ]
+  },
+  {
+    "category": "Hybrid Migration & Data Transfer",
+    "title": "S3 Transfer Acceleration vs Direct Connect vs VPN vs Snowball Edge vs DataSync",
+    "overview": "Comprehensive data ingestion decision matrix based on data volume, timeline, network bandwidth, and ongoing vs one-time requirements.",
+    "comparisonTable": [
+      {
+        "class": "S3 Transfer Acceleration (S3TA)",
+        "latency": "Over public internet to Edge",
+        "minDays": "Optimized routing",
+        "retrievalFee": "$0.04-$0.08 per GB",
+        "bestFor": "Fast, recurring uploads across continents for clients worldwide by routing traffic through nearest CloudFront Edge Locations onto AWS fiber backbone."
+      },
+      {
+        "class": "AWS Client/Site-to-Site VPN",
+        "latency": "IPsec encrypted over Internet",
+        "minDays": "Up to 1.25 Gbps per tunnel",
+        "retrievalFee": "Hourly connection + data egress",
+        "bestFor": "Quick, encrypted hybrid connectivity between on-premises and AWS VPC over public internet in minutes (not guaranteed bandwidth)."
+      },
+      {
+        "class": "AWS Direct Connect (DX)",
+        "latency": "Dedicated private fiber",
+        "minDays": "1 Gbps, 10 Gbps, 100 Gbps",
+        "retrievalFee": "Port hourly + reduced egress",
+        "bestFor": "Consistent, high-throughput enterprise connectivity bypassing the public internet, predictable network latency, and continuous large-scale data transfers."
+      },
+      {
+        "class": "AWS Snowball Edge",
+        "latency": "Physical shipment (days)",
+        "minDays": "80 TB usable per device",
+        "retrievalFee": "Flat per-job appliance fee",
+        "bestFor": "One-time petabyte-scale data migration when network transfer over Direct Connect would take > 1-2 weeks; or edge compute without internet."
+      },
+      {
+        "class": "AWS Snowball Edge Cluster / Direct Connect + DataSync",
+        "latency": "Clustered physical / 100G fiber",
+        "minDays": "Multi-PB offline or online",
+        "retrievalFee": "Per-device or port + DataSync GB fee",
+        "bestFor": "Massive multi-petabyte datacenter shutdown migrations (use parallel Snowball Edge devices or Direct Connect + DataSync)."
+      }
+    ],
+    "keyTakeaways": [
+      "Rule of Thumb: If transferring data over your network takes longer than 7 days -> Use AWS Snowball Edge.",
+      "Direct Connect DOES NOT encrypt traffic by default. To encrypt over DX, combine Direct Connect with AWS Site-to-Site VPN or MACsec.",
+      "S3 Transfer Acceleration is cost-effective only when transferring large files over long distances. If S3TA cannot accelerate transfer, AWS does not charge for it."
+    ]
+  },
+  {
+    "category": "Networking & Content Delivery",
+    "title": "AWS Global Accelerator vs Amazon CloudFront",
+    "overview": "Definitive edge-acceleration comparison distinguishing HTTP/S content caching from Anycast Layer 4 network path optimization.",
+    "comparisonTable": [
+      {
+        "class": "Amazon CloudFront",
+        "latency": "Edge cached content (ms)",
+        "minDays": "Layer 7 (HTTP/HTTPS only)",
+        "retrievalFee": "Billed per request + data transfer",
+        "bestFor": "Caching static and dynamic web content (HTML, JS, images, video) at 450+ Edge Locations; TLS termination; WAF integration; API caching."
+      },
+      {
+        "class": "AWS Global Accelerator",
+        "latency": "Sub-second failover (<1m)",
+        "minDays": "Layer 4 & 7 (TCP/UDP/HTTP)",
+        "retrievalFee": "Fixed monthly + data transfer",
+        "bestFor": "Global routing for non-HTTP protocols (gaming UDP, VoIP, IoT, raw TCP); provides 2 static Anycast IP addresses as a fixed entry point; instant cross-region failover."
+      }
+    ],
+    "keyTakeaways": [
+      "CloudFront CACHES content at Edge Locations. Global Accelerator DOES NOT cache content; it proxies network packets over the AWS global backbone.",
+      "Global Accelerator provides 2 STATIC ANYCAST IP addresses that never change, eliminating DNS caching TTL delays during regional failovers.",
+      "If the application uses UDP (gaming, live video streaming, voice) -> Global Accelerator (CloudFront only supports HTTP/HTTPS/WebSocket)."
+    ]
+  },
+  {
+    "category": "Networking & VPC Endpoints",
+    "title": "Security Groups vs Network ACLs (NACLs)",
+    "overview": "Core VPC defense-in-depth comparison detailing stateful vs stateless traffic filtering.",
+    "comparisonTable": [
+      {
+        "class": "Security Group",
+        "latency": "Instance ENI level",
+        "minDays": "Stateful filtering",
+        "retrievalFee": "Allow rules ONLY",
+        "bestFor": "Host-level virtual firewall applied directly to EC2, RDS, Lambda, and ALB ENIs. Return traffic is automatically allowed regardless of inbound rules."
+      },
+      {
+        "class": "Network ACL (NACL)",
+        "latency": "Subnet boundary level",
+        "minDays": "Stateless filtering",
+        "retrievalFee": "ALLOW and DENY rules",
+        "bestFor": "Subnet-level perimeter defense. Explicitly blocking malicious IP addresses or CIDR ranges. Requires explicit inbound AND outbound rules including ephemeral ports (1024-65535)."
+      }
+    ],
+    "keyTakeaways": [
+      "Security Groups are STATEFUL: If you allow inbound traffic on port 443, the response traffic is automatically allowed out, regardless of outbound rules.",
+      "NACLs are STATELESS: Responses to allowed inbound traffic must be explicitly allowed in the outbound rules (usually covering ephemeral ports 1024-65535).",
+      "Security Groups CANNOT deny traffic. To block a specific rogue IP address -> Create a DENY rule in the Subnet NACL."
+    ]
+  },
+  {
+    "category": "Networking & VPC Endpoints",
+    "title": "NAT Gateway vs NAT Instance",
+    "overview": "Outbound IPv4 internet translation for private subnets.",
+    "comparisonTable": [
+      {
+        "class": "AWS NAT Gateway",
+        "latency": "Managed high-availability",
+        "minDays": "Scales up to 45 Gbps",
+        "retrievalFee": "$0.045/hr + $0.045/GB processed",
+        "bestFor": "Production enterprise workloads. Fully managed by AWS, redundant within the AZ, automatic bandwidth scaling, no maintenance or patching."
+      },
+      {
+        "class": "EC2 NAT Instance",
+        "latency": "Self-managed single EC2",
+        "minDays": "Limited by EC2 instance type",
+        "retrievalFee": "EC2 hourly cost + data egress",
+        "bestFor": "Dev/test cost savings; port forwarding, bastion host combination, or custom proxy scripts (disables Source/Destination checks)."
+      }
+    ],
+    "keyTakeaways": [
+      "NAT Gateway is AZ-scoped: For Multi-AZ high availability, you MUST deploy a NAT Gateway in EACH public subnet across AZs.",
+      "NAT Gateway does NOT support Security Groups; traffic is filtered via NACLs or the private instance Security Groups.",
+      "NAT Instance requires manually disabling 'Source/Destination Check' in EC2 console to forward traffic."
+    ]
+  },
+  {
+    "category": "Networking & Content Delivery",
+    "title": "Elastic Load Balancers (ALB vs NLB vs GLB)",
+    "overview": "Layer 7 Application vs Layer 4 Network vs Layer 3 Gateway Load Balancer.",
+    "comparisonTable": [
+      {
+        "class": "Application Load Balancer (ALB)",
+        "latency": "Layer 7 (HTTP, HTTPS, gRPC)",
+        "minDays": "Path, host, header routing",
+        "retrievalFee": "Hourly + LCU charges",
+        "bestFor": "Microservices, containers (ECS/EKS dynamic port mapping), URL path routing (/api vs /static), query parameters, WebSockets, WAF integration."
+      },
+      {
+        "class": "Network Load Balancer (NLB)",
+        "latency": "Layer 4 (TCP, UDP, TLS)",
+        "minDays": "Ultra-low sub-ms latency",
+        "retrievalFee": "Hourly + NLCU charges",
+        "bestFor": "Extreme performance (millions of RPS), volatile traffic spikes, static elastic IP per AZ, gaming, VoIP, private PrivateLink targets."
+      },
+      {
+        "class": "Gateway Load Balancer (GWLB)",
+        "latency": "Layer 3 Gateway + L4 balancer",
+        "minDays": "GENEVE protocol encapsulation",
+        "retrievalFee": "Hourly + GLCU charges",
+        "bestFor": "Deploying, scaling, and managing fleets of 3rd-party virtual security appliances (firewalls, IDS/IPS, deep packet inspection)."
+      }
+    ],
+    "keyTakeaways": [
+      "If the question mentions 'TCP/UDP protocols', 'ultra-low latency', or 'static IP per AZ' -> Network Load Balancer (NLB).",
+      "If the question mentions 'path-based routing', 'host-based routing', or 'HTTP header evaluation' -> Application Load Balancer (ALB).",
+      "NLB does not evaluate HTTP headers and cannot directly attach AWS WAF (WAF requires ALB or CloudFront)."
+    ]
+  },
+  {
+    "category": "Application Integration & Messaging",
+    "title": "Amazon Kinesis vs Amazon SQS",
+    "overview": "Streaming data records with multiple consumers versus decoupled asynchronous task queues.",
+    "comparisonTable": [
+      {
+        "class": "Amazon SQS",
+        "latency": "Decoupled pull-based",
+        "minDays": "Message deleted after processing",
+        "retrievalFee": "Pay per million API calls",
+        "bestFor": "Asynchronous job processing, individual task decoupling, individual message acknowledgement, DLQ retry mechanisms, FIFO strict ordering."
+      },
+      {
+        "class": "Amazon Kinesis Data Streams",
+        "latency": "Real-time streaming (sub-sec)",
+        "minDays": "Data retained 24h to 365 days",
+        "retrievalFee": "Pay per shard-hour + PUT payload",
+        "bestFor": "Real-time log ingestion, clickstreams, IoT telemetry, financial transactions consumed concurrently by MULTIPLE independent applications without deletion."
+      }
+    ],
+    "keyTakeaways": [
+      "In SQS: Once a consumer processes and deletes a message, it is GONE for other consumers.",
+      "In Kinesis: Multiple consumers (e.g. Lambda, EMR, S3 Firehose) can read the SAME stream independently at their own pace.",
+      "Kinesis records are IMMUTABLE and replayable up to 365 days. SQS messages have a maximum retention of 14 days."
+    ]
+  },
+  {
+    "category": "Security, Identity & Compliance",
+    "title": "AWS WAF vs AWS Shield Basic vs AWS Shield Advanced",
+    "overview": "DDoS defense and Application-layer firewalling.",
+    "comparisonTable": [
+      {
+        "class": "AWS WAF",
+        "latency": "Layer 7 (Application Layer)",
+        "minDays": "Rule inspection engine",
+        "retrievalFee": "Per Web ACL + per rule + per req",
+        "bestFor": "Protecting against SQL injection, Cross-Site Scripting (XSS), rate-based IP abuse, HTTP bot traffic on ALB, CloudFront, API Gateway, AppSync."
+      },
+      {
+        "class": "AWS Shield Basic",
+        "latency": "Layer 3 & 4 (Network & Transport)",
+        "minDays": "Always-on automated defense",
+        "retrievalFee": "100% FREE (Included by default)",
+        "bestFor": "Automatic protection against common infrastructure attacks like SYN floods, UDP reflection attacks, and HTTP slowloris."
+      },
+      {
+        "class": "AWS Shield Advanced",
+        "latency": "24/7 AWS SRT support",
+        "minDays": "Tailored L3/L4/L7 mitigation",
+        "retrievalFee": "$3,000/month flat + data egress",
+        "bestFor": "Enterprise mission-critical applications: includes 24/7 access to AWS Shield Response Team (SRT), financial DDoS cost-spike protection, and bundled AWS WAF rules."
+      }
+    ],
+    "keyTakeaways": [
+      "Shield Basic is enabled AUTOMATICALLY and for FREE on all AWS accounts.",
+      "Shield Advanced provides 'DDoS Cost Protection': AWS credits back scaling charges incurred by EC2 or CloudFront during an attack.",
+      "AWS WAF protects Layer 7 (HTTP/HTTPS payloads). AWS Shield protects Layer 3 (Network) and Layer 4 (Transport)."
+    ]
+  },
+  {
+    "category": "Security, Identity & Compliance",
+    "title": "AWS KMS vs AWS CloudHSM",
+    "overview": "Envelope encryption service versus dedicated hardware security modules.",
+    "comparisonTable": [
+      {
+        "class": "AWS KMS",
+        "latency": "Multi-tenant managed service",
+        "minDays": "FIPS 140-2 Level 2 validated",
+        "retrievalFee": "$1/month per CMK + API calls",
+        "bestFor": "Standard enterprise encryption across S3, EBS, RDS, Secrets Manager; supports Customer Managed Keys (CMKs), automatic annual key rotation."
+      },
+      {
+        "class": "AWS CloudHSM",
+        "latency": "Dedicated single-tenant hardware",
+        "minDays": "FIPS 140-2 Level 3 validated",
+        "retrievalFee": "$1.45-$1.85 per hour per appliance",
+        "bestFor": "Strict regulatory/government compliance requiring dedicated hardware; PKCS#11, JCE, CNG crypto APIs; you have SOLE control over cryptographic keys (AWS cannot access)."
+      }
+    ],
+    "keyTakeaways": [
+      "KMS is multi-tenant and managed by AWS (FIPS 140-2 Level 2). CloudHSM is dedicated, single-tenant hardware inside your VPC (FIPS 140-2 Level 3).",
+      "In CloudHSM, AWS has NO access to your cryptographic keys. You manage user credentials directly.",
+      "KMS Multi-Region Keys: Allow decrypting ciphertext in secondary AWS regions without re-encrypting or calling cross-region APIs."
+    ]
+  },
+  {
+    "category": "Databases & In-Memory Caching",
+    "title": "RDS Scaling Strategies (Read Replica vs Multi-AZ vs Scaling vs ElastiCache)",
+    "overview": "Choosing the optimal database scaling dimension.",
+    "comparisonTable": [
+      {
+        "class": "RDS Read Replicas",
+        "latency": "Asynchronous replication",
+        "minDays": "Up to 15 (Aurora) or 5 (RDS)",
+        "retrievalFee": "Per replica instance-hour",
+        "bestFor": "Scaling READ-HEAVY workloads (SELECT queries); can be promoted to standalone master for cross-region disaster recovery."
+      },
+      {
+        "class": "RDS Multi-AZ Deployment",
+        "latency": "Synchronous replication",
+        "minDays": "Standby in secondary AZ",
+        "retrievalFee": "Doubles DB instance cost",
+        "bestFor": "DISASTER RECOVERY and HIGH AVAILABILITY only. Automatic failover in 60-120 seconds. Standby CANNOT serve read queries!"
+      },
+      {
+        "class": "ElastiCache (In-Memory)",
+        "latency": "Microsecond (μs) reads",
+        "minDays": "Redis / Memcached cache",
+        "retrievalFee": "Per cache node-hour",
+        "bestFor": "Offloading repetitive queries from RDS entirely; caching hot rows/session tokens; reducing database CPU load by up to 90%."
+      },
+      {
+        "class": "Vertical Instance Scaling",
+        "latency": "Requires brief maintenance downtime",
+        "minDays": "Up to 128 vCPUs / 4TB RAM",
+        "retrievalFee": "Higher instance class tier",
+        "bestFor": "Scaling WRITE throughput on standard RDS (when read replicas cannot help since all writes hit primary)."
+      }
+    ],
+    "keyTakeaways": [
+      "Golden Rule: RDS Multi-AZ is for HIGH AVAILABILITY, NOT for read scaling (standby instance does not accept connections).",
+      "Read Replicas are for READ SCALING, NOT for automatic failover (except Aurora, where replicas participate in failover election).",
+      "If database reads are overwhelming CPU but data rarely changes -> Place ElastiCache in front of RDS."
+    ]
+  }
+]

@@ -1,0 +1,802 @@
+[
+  {
+    "id": "fc-stor-01",
+    "category": "Storage",
+    "topic": "S3 Storage Classes Breakdown",
+    "front": "How do you choose between S3 Standard, S3 Standard-IA, S3 Glacier Instant Retrieval, and S3 Glacier Deep Archive?",
+    "back": "• S3 Standard: High frequency access, millisecond retrieval, active data.\n• S3 Standard-IA: Infrequently accessed (≥30 days), millisecond retrieval, lower storage cost + per-GB retrieval fee.\n• S3 Glacier Instant Retrieval: Archive accessed ~once a quarter, millisecond retrieval, lowest storage cost for instant access.\n• S3 Glacier Flexible Retrieval: Minutes to hours (Expedited 1-5 min, Standard 3-5 hr, Bulk 5-12 hr).\n• S3 Glacier Deep Archive: Lowest cost storage in AWS, retrieval in 12-48 hours.",
+    "keyTip": "If the question requires archive storage with millisecond/immediate retrieval, the answer is always S3 Glacier Instant Retrieval!"
+  },
+  {
+    "id": "fc-stor-02",
+    "category": "Storage",
+    "topic": "EBS Volume Types (gp3 vs io2 vs st1 vs sc1)",
+    "front": "How do you select the correct EBS volume type?",
+    "back": "• gp3 (General Purpose SSD): Recommended for 90% of workloads. Baseline 3,000 IOPS & 125 MB/s free. Decoupled size and performance. Up to 16,000 IOPS.\n• io2 Block Express (Provisioned IOPS SSD): Sub-millisecond latency, 99.999% durability, up to 256,000 IOPS. For mission-critical OLTP relational databases.\n• st1 (Throughput Optimized HDD): Low-cost sequential streaming, big data, data warehousing, log processing (max 500 MB/s). CANNOT be boot volume.\n• sc1 (Cold HDD): Lowest cost magnetic storage for infrequently accessed sequential files. CANNOT be boot volume.",
+    "keyTip": "Boot volumes MUST be SSD (gp2, gp3, io1, io2). Magnetic volumes (st1, sc1) CANNOT be root boot volumes."
+  },
+  {
+    "id": "fc-stor-03",
+    "category": "Storage",
+    "topic": "Amazon EFS Storage Classes & Lifecycle Management",
+    "front": "How does Amazon EFS automatically reduce shared filesystem storage costs?",
+    "back": "• EFS Standard: Actively accessed files across multiple AZs.\n• EFS Infrequent Access (EFS IA): Up to 92% cheaper storage cost per GB + small read/write fee for files not accessed in X days (e.g. 14, 30, 60, 90 days).\n• EFS Archive: Lowest cost for cold files accessed rare times per year.\n• EFS Lifecycle Management: Automatically moves files between Standard, IA, and Archive transparently without changing file mount paths.",
+    "keyTip": "Enabling EFS Lifecycle Management moves files to EFS IA automatically without disrupting active Linux NFS mount connections."
+  },
+  {
+    "id": "fc-stor-04",
+    "category": "Storage",
+    "topic": "Amazon FSx Portfolio (Lustre vs Windows vs ONTAP vs OpenZFS)",
+    "front": "How do you choose among the 4 Amazon FSx specialized file systems?",
+    "back": "• FSx for Lustre: Sub-millisecond latency, hundreds of GB/s throughput for HPC, AI/ML, and video rendering. Integrates directly with S3.\n• FSx for Windows File Server: Native SMB protocol, NTFS permissions, Active Directory integration for Windows enterprise environments.\n• FSx for NetApp ONTAP: Multi-protocol (NFS/SMB/iSCSI), deduplication, compression, SnapMirror replication for enterprise SAN/NAS migration.\n• FSx for OpenZFS: Million+ IOPS, microsecond latencies for Linux workloads migrating from on-premises ZFS file servers.",
+    "keyTip": "HPC/Machine learning with S3 integration = FSx for Lustre. Active Directory SMB file shares = FSx for Windows."
+  },
+  {
+    "id": "fc-stor-05",
+    "category": "Storage",
+    "topic": "AWS Storage Gateway Architecture Models",
+    "front": "What are the 3 main AWS Storage Gateway configurations and use cases?",
+    "back": "• S3 File Gateway: Exposes local NFS/SMB shares on-premises; files stored as native S3 objects with local caching for low latency.\n• Volume Gateway (Cached Mode): Primary data in S3; frequently accessed blocks cached locally on-prem (expands local disk capacity).\n• Volume Gateway (Stored Mode): Entire data stored on-prem; point-in-time asynchronous EBS snapshots backed up to AWS.\n• Tape Gateway: Emulates physical Virtual Tape Library (VTL) to replace physical tape backup with S3 and Glacier.",
+    "keyTip": "Mount S3 as local network drive for on-prem users = S3 File Gateway. Eliminate physical tape backups = Tape Gateway."
+  },
+  {
+    "id": "fc-stor-06",
+    "category": "Storage",
+    "topic": "S3 Intelligent-Tiering Automatic Tiers",
+    "front": "How does S3 Intelligent-Tiering automatically optimize storage without operational overhead?",
+    "back": "• Frequent Access Tier (Default): Same cost/latency as S3 Standard.\n• Infrequent Access Tier: Automatically moves objects not accessed for 30 consecutive days (saves ~40%).\n• Archive Instant Access Tier: Automatically moves objects not accessed for 90 consecutive days (saves ~68%).\n• Optional Archive Tiers: Archive Access (90-730 days, hours retrieval) and Deep Archive Access (180-730 days, 12-48 hours retrieval).\n• NO retrieval fees apply to any of the 3 automatic instant access tiers!",
+    "keyTip": "If access patterns are unknown or unpredictable and you want automated savings with ZERO retrieval fees, choose S3 Intelligent-Tiering."
+  },
+  {
+    "id": "fc-stor-07",
+    "category": "Storage",
+    "topic": "S3 Multi-Region Access Points (MRAP)",
+    "front": "What problem do S3 Multi-Region Access Points (MRAP) solve for global architectures?",
+    "back": "• MRAP provides a single global endpoint (e.g. my-app.mrap.accesspoint.s3-global.amazonaws.com) spanning multiple S3 buckets in different AWS Regions.\n• Uses AWS Global Accelerator to route client requests over the private AWS backbone to the closest bucket with lowest latency.\n• Features automatic failover: If a regional bucket becomes unavailable, traffic dynamically reroutes to a secondary region bucket.\n• Centralizes bucket access policies across multi-region datasets.",
+    "keyTip": "Single global S3 endpoint with dynamic low-latency routing and automatic cross-region failover = S3 Multi-Region Access Points."
+  },
+  {
+    "id": "fc-stor-08",
+    "category": "Storage",
+    "topic": "EBS Multi-Attach Capabilities & Constraints",
+    "front": "What are the rules and constraints of Amazon EBS Multi-Attach?",
+    "back": "• Supported ONLY on Provisioned IOPS SSD volumes (io1 and io2).\n• Can attach to a maximum of 16 Nitro-based EC2 instances.\n• All attached EC2 instances MUST be in the SAME Availability Zone (Multi-Attach CANNOT span multiple AZs).\n• Requires a cluster-aware, shared-disk filesystem (e.g., GFS2, Oracle RAC) to prevent data corruption from concurrent writes.",
+    "keyTip": "EBS Multi-Attach is strictly single-AZ. For multi-AZ shared file storage across multiple instances, use Amazon EFS."
+  },
+  {
+    "id": "fc-stor-09",
+    "category": "Storage",
+    "topic": "S3 Replication (CRR vs SRR)",
+    "front": "What are the prerequisites and features of Cross-Region (CRR) and Same-Region (SRR) Replication?",
+    "back": "• S3 Versioning MUST be enabled on BOTH source and destination buckets.\n• Requires an IAM service role granting S3 permissions to read from source and replicate to destination.\n• Asynchronous replication: Existing objects are NOT replicated automatically by default unless S3 Batch Replication is initiated.\n• KMS encrypted objects require explicitly enabling KMS replication in the rule, destination KMS key ARN, and kms:Decrypt / kms:Encrypt permissions.",
+    "keyTip": "Replication is not retroactive! Existing objects prior to rule activation require running S3 Batch Replication."
+  },
+  {
+    "id": "fc-stor-10",
+    "category": "Storage",
+    "topic": "AWS DataSync vs Storage Gateway vs S3 Transfer Acceleration",
+    "front": "When do you choose DataSync vs Storage Gateway vs S3 Transfer Acceleration?",
+    "back": "• AWS DataSync: Dedicated high-speed batch data transfer tool (NFS, SMB, HDFS, S3, EFS, FSx). Up to 10x faster than open-source tools with integrity verification. Scheduled sync tasks.\n• AWS Storage Gateway: Persistent hybrid cloud file share / block volume bridge mounted continuously by on-premises users.\n• S3 Transfer Acceleration: Direct client-to-S3 uploads over the public internet accelerated via CloudFront edge locations.",
+    "keyTip": "Periodic massive batch data migration (TB to PB) from on-prem storage to S3/EFS = AWS DataSync."
+  },
+  {
+    "id": "fc-db-01",
+    "category": "Databases",
+    "topic": "RDS Multi-AZ vs Read Replicas",
+    "front": "What are the fundamental differences between RDS Multi-AZ and RDS Read Replicas?",
+    "back": "• RDS Multi-AZ: Synchronous physical replication across Availability Zones in the SAME region. Standby cannot take queries. Automatic failover for High Availability & Disaster Recovery.\n• Read Replicas: Asynchronous logical replication. Serves READ traffic to offload primary DB. Can be cross-region or intra-region. Up to 15 replicas (Aurora) or 5 (RDS MySQL/Postgres). Can be manually promoted to standalone DB.",
+    "keyTip": "Multi-AZ is for Disaster Recovery / High Availability. Read Replicas are for Read Performance & Scaling."
+  },
+  {
+    "id": "fc-db-02",
+    "category": "Databases",
+    "topic": "Amazon Aurora Architecture & Storage Model",
+    "front": "How does Amazon Aurora achieve 5x throughput of standard MySQL and 3x PostgreSQL?",
+    "back": "• Decouples compute from storage: Compute instances share a distributed, self-healing SSD storage volume.\n• Storage is replicated 6 ways across 3 Availability Zones (2 copies per AZ).\n• Auto-scales storage up to 128 TB without downtime or provisioning.\n• Up to 15 Read Replicas with sub-10ms replica lag (replicas share the same shared storage layer).\n• Instant crash recovery without replaying redo logs.",
+    "keyTip": "Aurora shares storage across compute nodes, meaning Read Replicas do not replicate storage independently, minimizing replication lag."
+  },
+  {
+    "id": "fc-db-03",
+    "category": "Databases",
+    "topic": "Aurora Serverless v2 Scaling Mechanism",
+    "front": "When should you choose Aurora Serverless v2 over provisioned Aurora?",
+    "back": "• Instant auto-scaling in fine-grained increments (0.5 to 128 Aurora Capacity Units - ACUs) in fractions of a second.\n• Handles unpredictable, spiky, or intermittent workloads without dropping active database connections.\n• Scales compute and memory up or down instantly while preserving buffer pool cache.\n• Supports all Aurora features: Multi-AZ, Global Database, Read Replicas, and RDS Proxy.",
+    "keyTip": "Sporadic workloads, dev/test environments, or rapid unpredictable traffic spikes without manual provisioning = Aurora Serverless v2."
+  },
+  {
+    "id": "fc-db-04",
+    "category": "Databases",
+    "topic": "DynamoDB On-Demand vs Provisioned Capacity",
+    "front": "When should you choose DynamoDB On-Demand capacity mode vs Provisioned capacity mode?",
+    "back": "• On-Demand Mode: Pay-per-request. Zero capacity planning. Accommodates sudden, unpredictable traffic spikes instantly. Ideal for new workloads, spiky or unpredictable traffic.\n• Provisioned Mode: You specify Read/Write Capacity Units (RCUs/WCUs) with optional Auto Scaling. Significantly cheaper (up to 7x) for predictable, steady-state baseline traffic.",
+    "keyTip": "Unpredictable/spiky workload = On-Demand. Predictable/steady workload with cost constraints = Provisioned with Auto Scaling."
+  },
+  {
+    "id": "fc-db-05",
+    "category": "Databases",
+    "topic": "DynamoDB Accelerator (DAX) vs ElastiCache Redis",
+    "front": "How do you choose between DynamoDB Accelerator (DAX) and Amazon ElastiCache for Redis?",
+    "back": "• DynamoDB Accelerator (DAX): In-memory cache purpose-built for DynamoDB. Microsecond read latency. Seamless drop-in SDK integration (no application caching logic required). Item and Query cache.\n• ElastiCache for Redis: General-purpose in-memory datastore. Supports complex data structures (hashes, sorted sets, geospatial), pub/sub messaging, and caching for any database (RDS, DynamoDB, on-prem). Requires custom application caching code.",
+    "keyTip": "Accelerate DynamoDB reads with zero code changes = DAX. Complex data structures, pub/sub, or general-purpose caching = ElastiCache Redis."
+  },
+  {
+    "id": "fc-db-06",
+    "category": "Databases",
+    "topic": "DynamoDB Global Tables Architecture",
+    "front": "What are the capabilities and consistency model of DynamoDB Global Tables?",
+    "back": "• Multi-Region, fully managed Active-Active replication across selected AWS Regions.\n• Applications can read and write locally to any regional table with single-digit millisecond latency.\n• Replicates changes across regions typically within 1-2 seconds.\n• Uses 'Last Writer Wins' conflict resolution based on timestamp.\n• Requires DynamoDB Streams enabled with New and Old Images.",
+    "keyTip": "Multi-region active-active read/write NoSQL database with low replication latency = DynamoDB Global Tables."
+  },
+  {
+    "id": "fc-db-07",
+    "category": "Databases",
+    "topic": "Amazon RDS Proxy Benefits & Connection Pooling",
+    "front": "Why should you place an Amazon RDS Proxy in front of an RDS or Aurora database?",
+    "back": "• Connection Pooling: Manages thousands of concurrent connections from serverless applications (AWS Lambda) that would otherwise exhaust database connection limits.\n• Reduces Failover Time: Reduces Multi-AZ failover time by up to 66% by preserving client connections rather than dropping them.\n• Enhanced Security: Enforces IAM authentication with the database and securely retrieves credentials from AWS Secrets Manager.",
+    "keyTip": "Serverless architectures (Lambda) connecting to relational databases (RDS/Aurora) = RDS Proxy is mandatory to prevent connection exhaustion."
+  },
+  {
+    "id": "fc-db-08",
+    "category": "Databases",
+    "topic": "Aurora Global Database Disaster Recovery",
+    "front": "What RTO and RPO does Aurora Global Database provide?",
+    "back": "• Dedicated storage-level replication spanning up to 5 secondary AWS Regions.\n• Replication latency typically < 1 second across regions (RPO < 1 second).\n• Secondary regions can serve local read queries with low latency.\n• Can be promoted to a standalone read-write database in under 1 minute during a regional disaster (RTO < 1 minute).\n• Zero impact on primary database write performance.",
+    "keyTip": "Cross-region relational database disaster recovery with RPO < 1 sec and RTO < 1 min = Aurora Global Database."
+  },
+  {
+    "id": "fc-db-09",
+    "category": "Databases",
+    "topic": "DynamoDB Indexes: GSI vs LSI",
+    "front": "What are the differences between Global Secondary Indexes (GSI) and Local Secondary Indexes (LSI)?",
+    "back": "• Local Secondary Index (LSI): MUST have the SAME Partition Key as table, but different Sort Key. Can ONLY be created at table creation time (cannot be added later). Shares table's provisioned capacity.\n• Global Secondary Index (GSI): Can have a DIFFERENT Partition Key and DIFFERENT Sort Key. Can be created at any time or deleted. Has its own independent provisioned/on-demand capacity.",
+    "keyTip": "Need to query on a completely different Partition Key, or add an index after table creation = Global Secondary Index (GSI)."
+  },
+  {
+    "id": "fc-db-10",
+    "category": "Databases",
+    "topic": "Amazon DocumentDB vs Neptune vs Keyspaces",
+    "front": "How do you distinguish between DocumentDB, Neptune, and Keyspaces?",
+    "back": "• Amazon DocumentDB: Fully managed MongoDB-compatible JSON document database built on distributed Aurora-like architecture.\n• Amazon Neptune: Fully managed Graph Database service supporting Property Graph (Apache TinkerPop Gremlin) and W3C RDF (SPARQL). Ideal for fraud detection, social networks, knowledge graphs.\n• Amazon Keyspaces: Fully managed, serverless Apache Cassandra-compatible database for wide-column NoSQL workloads.",
+    "keyTip": "Social networks / relationship graphs / fraud ring detection = Amazon Neptune. MongoDB workloads = DocumentDB."
+  },
+  {
+    "id": "fc-net-01",
+    "category": "Networking",
+    "topic": "Gateway Endpoints vs Interface Endpoints (PrivateLink)",
+    "front": "When do you use a Gateway VPC Endpoint vs an Interface VPC Endpoint?",
+    "back": "• Gateway Endpoint: ONLY supports Amazon S3 and Amazon DynamoDB. Completely FREE (no hourly or data fees). Configured in VPC Route Tables (target = vpce-xxx). Cannot be accessed from on-premises over VPN/Direct Connect.\n• Interface Endpoint (AWS PrivateLink): Powered by an Elastic Network Interface (ENI) with a private IP. Supports 100+ AWS services. Costs hourly + data processing fee. CAN be accessed from on-premises over Direct Connect or Site-to-Site VPN.",
+    "keyTip": "Use Gateway Endpoints for S3 and DynamoDB from private subnets to avoid NAT Gateway costs!"
+  },
+  {
+    "id": "fc-net-02",
+    "category": "Networking",
+    "topic": "CloudFront vs Global Accelerator",
+    "front": "How do you choose between Amazon CloudFront and AWS Global Accelerator?",
+    "back": "• Amazon CloudFront: Content Delivery Network (CDN) that CACHES content (static and dynamic web assets) at Edge Locations. Protocol: HTTP/HTTPS only.\n• AWS Global Accelerator: NO CACHING. Uses 2 static Anycast IP addresses to route traffic over the private AWS backbone to the nearest healthy regional endpoint. Protocols: TCP, UDP, HTTP, HTTPS. Bypasses DNS caching issues; failover in seconds.",
+    "keyTip": "If non-HTTP protocols (gaming, VoIP, raw TCP) or static Anycast IPs without caching are mentioned, choose Global Accelerator."
+  },
+  {
+    "id": "fc-net-03",
+    "category": "Networking",
+    "topic": "Transit Gateway vs VPC Peering",
+    "front": "When should you replace VPC Peering with AWS Transit Gateway?",
+    "back": "• VPC Peering: Point-to-point connection between 2 VPCs. Non-transitive routing (A <-> B and B <-> C does NOT route A to C). No bandwidth limits. Ideal for small number of VPCs.\n• Transit Gateway: Central hub-and-spoke router connecting hundreds/thousands of VPCs, VPNs, and Direct Connect. Supports transitive routing and multicast. Eliminates complex N*(N-1)/2 mesh connections.",
+    "keyTip": "When managing tens or hundreds of VPCs or requiring transitive routing between on-premises and multiple VPCs, choose Transit Gateway."
+  },
+  {
+    "id": "fc-net-04",
+    "category": "Networking",
+    "topic": "Route 53 Routing Policies Overview",
+    "front": "What are the core use cases for Route 53 routing policies?",
+    "back": "• Simple: Single resource (or random multi-IPs). No health checks.\n• Weighted: Distributes traffic by % (e.g. 80/20 A/B testing).\n• Latency: Routes to region with lowest round-trip network latency.\n• Failover: Active-Passive DR based on health checks.\n• Geolocation: Routes based on user's geographic location (continent, country, state).\n• Geoproximity: Routes based on coordinates + bias (-99 to +99).\n• Multi-value: Returns up to 8 healthy records for DNS-level load balancing.",
+    "keyTip": "A/B testing = Weighted. Active-Passive DR = Failover. Shifting traffic boundaries with bias = Geoproximity."
+  },
+  {
+    "id": "fc-net-05",
+    "category": "Networking",
+    "topic": "NAT Gateway vs NAT Instance",
+    "front": "Why is NAT Gateway preferred over a legacy NAT Instance?",
+    "back": "• NAT Gateway: Fully managed by AWS. Scales automatically up to 45 Gbps. High availability within the AZ. No maintenance, patching, or security group required. Charges hourly + per-GB processed.\n• NAT Instance: Self-managed EC2 instance running Linux NAT AMI. Fixed throughput based on instance size. Requires manual HA scripts (source/dest check disabled), security groups, and OS patching.",
+    "keyTip": "In modern AWS architectures, always choose NAT Gateway for high availability, automated scaling, and zero maintenance."
+  },
+  {
+    "id": "fc-net-06",
+    "category": "Networking",
+    "topic": "AWS Direct Connect Types & Virtual Interfaces (VIFs)",
+    "front": "What are the 3 types of Virtual Interfaces (VIFs) for AWS Direct Connect?",
+    "back": "• Private VIF: Connects on-premises to a single VPC via a Virtual Private Gateway (VGW) using private IP addresses.\n• Public VIF: Connects on-premises to all public AWS service endpoints globally (S3, DynamoDB, SQS, CloudWatch) without traversing the public internet.\n• Transit VIF: Connects on-premises to an AWS Transit Gateway to reach thousands of VPCs across multiple accounts.",
+    "keyTip": "Direct Connect accessing S3 directly over private fiber = Public VIF. Direct Connect to Transit Gateway = Transit VIF."
+  },
+  {
+    "id": "fc-net-07",
+    "category": "Networking",
+    "topic": "Route 53 Resolver for Hybrid Cloud DNS",
+    "front": "How do you enable bidirectional DNS resolution between on-premises and AWS VPCs?",
+    "back": "• Inbound Resolver Endpoint: Allows on-premises DNS servers to forward DNS queries for AWS Private Hosted Zones (e.g., *.aws.corp) to VPC DNS.\n• Outbound Resolver Endpoint: Allows EC2 instances inside a VPC to resolve on-premises internal domain names (e.g., *.corp.local) via forwarding rules directed to on-prem DNS servers.\n• Connects securely over Direct Connect or Site-to-Site VPN without public DNS exposure.",
+    "keyTip": "On-premises resolving AWS private DNS = Inbound Endpoint. AWS VPC resolving on-premises private domains = Outbound Endpoint."
+  },
+  {
+    "id": "fc-net-08",
+    "category": "Networking",
+    "topic": "Application Load Balancer vs Network Load Balancer",
+    "front": "How do you choose between ALB and NLB?",
+    "back": "• Application Load Balancer (ALB): Layer 7 (HTTP/HTTPS/gRPC). URL path-based, host-based, header-based routing, redirects, fixed responses, WebSockets, integrates with AWS WAF.\n• Network Load Balancer (NLB): Layer 4 (TCP/UDP/TLS). Ultra-high throughput, millions of requests/sec, ultra-low sub-millisecond latency. Provides STATIC Elastic IP addresses per AZ.",
+    "keyTip": "Static public IP addresses needed on the load balancer or extreme Layer 4 TCP performance = Network Load Balancer."
+  },
+  {
+    "id": "fc-net-09",
+    "category": "Networking",
+    "topic": "AWS PrivateLink for Overlapping Subnets",
+    "front": "How does AWS PrivateLink resolve IP address overlapping between VPCs?",
+    "back": "• PrivateLink exposes a specific microservice fronted by a Network Load Balancer (Endpoint Service).\n• Consumers create an Interface VPC Endpoint inside their VPC.\n• Communication occurs strictly through the endpoint's private ENI IP address in the consumer subnet.\n• Network routing is completely decoupled; VPC CIDR blocks can overlap without IP collisions.",
+    "keyTip": "Connecting VPCs with overlapping CIDR blocks or exposing a SaaS service securely to customers = AWS PrivateLink."
+  },
+  {
+    "id": "fc-net-10",
+    "category": "Networking",
+    "topic": "VPC Flow Logs Architecture & Filtering",
+    "front": "What data do VPC Flow Logs capture and where can they be sent?",
+    "back": "• Captures IP traffic going to and from network interfaces in your VPC.\n• Can be enabled at VPC, Subnet, or ENI level.\n• Can capture: ALL traffic, ACCEPT traffic only, or REJECT traffic only.\n• Does NOT capture packet contents/payload (only metadata: src/dst IP, src/dst port, protocol, packets, bytes, action).\n• Destinations: Amazon CloudWatch Logs, Amazon S3, or Amazon Data Firehose.",
+    "keyTip": "Diagnosing why traffic is blocked by Security Groups or NACLs = Check VPC Flow Logs for 'REJECT' actions."
+  },
+  {
+    "id": "fc-sec-01",
+    "category": "Security",
+    "topic": "Security Groups vs Network ACLs (NACLs)",
+    "front": "What are the core differences between Security Groups and Network ACLs?",
+    "back": "• Security Groups: Operates at the INSTANCE (ENI) level. STATEFUL (return traffic is automatically allowed). Supports ALLOW rules only. Evaluates all rules before deciding.\n• Network ACLs: Operates at the SUBNET level. STATELESS (inbound and outbound rules must be explicitly configured, including ephemeral ports 1024-65535). Supports ALLOW and DENY rules. Evaluates rules in numerical order (lowest number first).",
+    "keyTip": "To block a specific IP address or CIDR block, use a Network ACL with an explicit DENY rule (Security Groups do NOT have Deny rules)."
+  },
+  {
+    "id": "fc-sec-02",
+    "category": "Security",
+    "topic": "AWS Secrets Manager vs Parameter Store",
+    "front": "When should you use Secrets Manager instead of SSM Parameter Store?",
+    "back": "• AWS Secrets Manager: Native automatic rotation for RDS, DocumentDB, and Redshift using Lambda. Cross-account secret sharing. Built-in KMS encryption. $0.40/secret/month.\n• SSM Parameter Store: Configuration store for strings, lists, and SecureString. Free for standard tier. NO built-in automatic rotation (requires custom Lambda). Good for application settings and feature flags.",
+    "keyTip": "If automatic rotation of database passwords without code refactoring is required, choose AWS Secrets Manager."
+  },
+  {
+    "id": "fc-sec-03",
+    "category": "Security",
+    "topic": "AWS Organizations: Service Control Policies (SCPs)",
+    "front": "What can and cannot be done with Service Control Policies (SCPs)?",
+    "back": "• SCPs establish permission guardrails for all accounts in an AWS Organization.\n• SCPs DO NOT grant permissions! (They only set the maximum boundary).\n• SCPs apply to all IAM users, roles, and even the MEMBER ACCOUNT ROOT USER.\n• SCPs DO NOT apply to the Management (Master) account or service-linked roles.",
+    "keyTip": "An explicit Deny in an SCP overrides any IAM policy in member accounts, even for administrator users and root!"
+  },
+  {
+    "id": "fc-sec-04",
+    "category": "Security",
+    "topic": "AWS KMS Key Types (AWS Managed vs CMK vs CloudHSM)",
+    "front": "What are the differences between AWS Managed Keys, Customer Managed Keys (CMK), and CloudHSM?",
+    "back": "• AWS Managed Keys: Created by AWS on your behalf (e.g. aws/s3). Free to store. Cannot be rotated manually, cannot modify key policy, cannot use in cross-account access.\n• Customer Managed Keys (CMK): Full control. Configurable key policies, annual auto-rotation, cross-account sharing, deletion control. Costs $1/key/month.\n• CloudHSM: Dedicated single-tenant FIPS 140-2 Level 3 hardware security module. You manage cryptographic users directly. Required for strict regulatory hardware mandates.",
+    "keyTip": "If audit logs, custom rotation, or cross-account KMS access is required, you must use a Customer Managed Key (CMK)."
+  },
+  {
+    "id": "fc-sec-05",
+    "category": "Security",
+    "topic": "Cognito User Pools vs Cognito Identity Pools",
+    "front": "What are the roles of Cognito User Pools and Identity Pools?",
+    "back": "• Cognito User Pools (CUP): AUTHENTICATION. Manages user directory, user registration, sign-in, MFA, and social/SAML federation. Issues JWT tokens (Id, Access, Refresh).\n• Cognito Identity Pools (Federated Identities): AUTHORIZATION. Exchanges third-party tokens (from CUP, Google, Apple) for temporary AWS IAM credentials with specific IAM roles to access AWS services (e.g. S3, DynamoDB).",
+    "keyTip": "User sign-in / directory = User Pools. Temporary AWS IAM credentials for client app = Identity Pools."
+  },
+  {
+    "id": "fc-sec-06",
+    "category": "Security",
+    "topic": "S3 Object Lock Modes (Compliance vs Governance vs Legal Hold)",
+    "front": "What are the rules for S3 Object Lock modes?",
+    "back": "• Compliance Mode: WORM storage. CANNOT be overwritten or deleted by ANY user, including the AWS Root Account. Retention period cannot be decreased.\n• Governance Mode: Users with 's3:BypassGovernanceRetention' permission CAN alter retention or delete objects before expiration.\n• Legal Hold: Places an indefinite lock on an object with NO expiration date until explicitly removed.",
+    "keyTip": "Strict regulatory compliance (SEC 17a-4, FINRA) that root users cannot bypass = Compliance Mode."
+  },
+  {
+    "id": "fc-sec-07",
+    "category": "Security",
+    "topic": "AWS WAF vs AWS Shield Standard vs Advanced",
+    "front": "How do you choose between AWS WAF, Shield Standard, and Shield Advanced?",
+    "back": "• AWS WAF: Layer 7 (Application) firewall. Blocks SQL Injection, XSS, geo-blocks IPs, rate-limits abusive clients, bot control. Integrates with CloudFront, ALB, API Gateway.\n• AWS Shield Standard: Free, automatic protection against Layer 3 and Layer 4 DDoS attacks (SYN floods, UDP reflection) for all AWS customers.\n• AWS Shield Advanced: Paid ($3,000/mo). 24/7 access to AWS DDoS Response Team (DRT), cost spike protection (financial refunds for scaling charges during attack), advanced L7 mitigation.",
+    "keyTip": "SQL injection and Cross-Site Scripting = AWS WAF. 24/7 DDoS Response Team + financial reimbursement = Shield Advanced."
+  },
+  {
+    "id": "fc-sec-08",
+    "category": "Security",
+    "topic": "IAM Permissions Boundaries",
+    "front": "What is an IAM Permissions Boundary and when is it used?",
+    "back": "• An advanced IAM feature that uses a managed policy to set the MAXIMUM permissions an IAM identity (user or role) can have.\n• Does NOT grant permissions by itself (requires identity-based policy AND permissions boundary to allow an action).\n• Used for delegating admin rights: Allows developers to create new IAM roles for their applications, but prevents them from granting themselves admin escalation privileges.",
+    "keyTip": "Delegating IAM role creation to developers safely without privilege escalation = IAM Permissions Boundary."
+  },
+  {
+    "id": "fc-sec-09",
+    "category": "Security",
+    "topic": "Cross-Account IAM Roles & ExternalId",
+    "front": "Why is the ExternalId condition mandatory when granting third-party SaaS vendors cross-account access?",
+    "back": "• Prevents the 'Confused Deputy' security problem.\n• When a third-party SaaS vendor assumes a role in your AWS account on your behalf, the vendor must supply the unique ExternalId you generated.\n• Ensures another malicious customer of the same vendor cannot trick the vendor's service into accessing your AWS resources.",
+    "keyTip": "Third-party cross-account IAM role assumption to prevent Confused Deputy = sts:ExternalId condition."
+  },
+  {
+    "id": "fc-sec-10",
+    "category": "Security",
+    "topic": "AWS Security Services Comparison (GuardDuty vs Macie vs Inspector)",
+    "front": "How do you differentiate between GuardDuty, Macie, and Inspector?",
+    "back": "• Amazon GuardDuty: Continuous threat detection using ML on VPC Flow Logs, CloudTrail, DNS logs, EKS audit logs (flags compromised EC2s, crypto-mining, IAM credential leaks).\n• Amazon Macie: Sensitive data discovery and data privacy service that scans Amazon S3 for PII, credit card numbers, and credentials.\n• Amazon Inspector: Automated vulnerability management that scans EC2 instances and ECR container images for known CVE software flaws and network reachability.",
+    "keyTip": "Detecting compromised instances / crypto-mining = GuardDuty. Finding PII in S3 = Macie. Scanning CVEs in container images = Inspector."
+  },
+  {
+    "id": "fc-comp-01",
+    "category": "Compute",
+    "topic": "EC2 Placement Groups (Cluster vs Spread vs Partition)",
+    "front": "How do you distinguish between Cluster, Spread, and Partition Placement Groups?",
+    "back": "• Cluster: Instances packed close together inside a SINGLE Availability Zone on low-latency hardware. Ideal for High Performance Computing (HPC) and extreme network throughput (10 Gbps+).\n• Spread: Each instance placed on completely distinct underlying hardware racks (max 7 instances per AZ). Ideal for critical quorum applications requiring isolated hardware failure domains.\n• Partition: Distributes instances across logical partitions within an AZ (each partition has independent racks). Ideal for large distributed big data clusters (HDFS, Kafka, Cassandra).",
+    "keyTip": "Lowest latency & highest network throughput = Cluster. Maximum hardware failure isolation = Spread."
+  },
+  {
+    "id": "fc-comp-02",
+    "category": "Compute",
+    "topic": "AWS Lambda Limits & Provisioned Concurrency",
+    "front": "What are the essential AWS Lambda limits and how do you eliminate cold starts?",
+    "back": "• Timeout limit: 15 minutes (900 seconds) maximum.\n• Memory limit: 128 MB to 10,240 MB (vCPU scales proportionally to memory).\n• Temporary storage (/tmp): 512 MB to 10 GB.\n• Reserved Concurrency: Limits max executions to prevent throttling downstream DBs.\n• Provisioned Concurrency: Keeps initialized execution environments warm 24/7 to eliminate cold start latency.",
+    "keyTip": "If double-digit millisecond latency is strictly mandated without cold start delays, enable Provisioned Concurrency."
+  },
+  {
+    "id": "fc-comp-03",
+    "category": "Compute",
+    "topic": "ECS Task Role vs Task Execution Role",
+    "front": "How do you assign permissions properly to Amazon ECS tasks?",
+    "back": "• Task Role: Assigned to YOUR application container code. Allows your app code to call AWS APIs (e.g., read from DynamoDB, write to S3, publish to SQS).\n• Task Execution Role: Assigned to the underlying ECS Container Agent. Allows the infrastructure agent to pull private images from Amazon ECR, stream stdout logs to CloudWatch, and decrypt secrets from Secrets Manager/Parameter Store.",
+    "keyTip": "Application code accessing S3/DynamoDB = Task Role. ECS agent pulling images from ECR = Task Execution Role."
+  },
+  {
+    "id": "fc-comp-04",
+    "category": "Compute",
+    "topic": "EC2 Auto Scaling Lifecycle Hooks",
+    "front": "What are EC2 Auto Scaling Lifecycle Hooks used for?",
+    "back": "• Lifecycle Hooks pause an instance as it launches (autoscaling:EC2_INSTANCE_LAUNCHING) or terminates (autoscaling:EC2_INSTANCE_TERMINATING).\n• Scale-Out Hook: Instance pauses in 'Pending:Wait' state to download configuration files, warm up local caches, or execute startup scripts before receiving load balancer traffic.\n• Scale-In Hook: Instance pauses in 'Terminating:Wait' state to upload transaction logs, finish in-flight background jobs, or gracefully deregister before the instance is terminated.",
+    "keyTip": "To offload log files or finish batch processing before an Auto Scaling instance is destroyed, use a Terminating Lifecycle Hook."
+  },
+  {
+    "id": "fc-comp-05",
+    "category": "Compute",
+    "topic": "EC2 Spot Instances & Spot Fleets",
+    "front": "What are the rules and strategies for using EC2 Spot Instances successfully?",
+    "back": "• Offers up to 90% discount compared to On-Demand pricing.\n• AWS can reclaim instances with a 2-minute termination warning when capacity is needed.\n• Ideal for stateless, fault-tolerant, flexible batch processing, containers, and CI/CD.\n• Spot Fleet: Diversifies across multiple instance types and Availability Zones to maintain desired target capacity and minimize interruption risks.",
+    "keyTip": "Workload MUST be tolerant of interruptions. Always diversify instance types across multiple AZs."
+  },
+  {
+    "id": "fc-comp-06",
+    "category": "Compute",
+    "topic": "EC2 Instance Types Families (M vs C vs R vs I vs T)",
+    "front": "How do you map workloads to EC2 instance type families?",
+    "back": "• M family (General Purpose): Balanced compute, memory, and networking. Web servers, dev repos.\n• C family (Compute Optimized): High vCPU-to-memory ratio. Batch processing, media encoding, high-performance web servers.\n• R family (Memory Optimized): High memory-to-vCPU ratio. In-memory caches, high-performance relational databases, real-time analytics.\n• I family (Storage Optimized): Direct-attached NVMe SSDs with ultra-high random IOPS. NoSQL databases, data warehouses.\n• T family (Burstable): Baseline performance with CPU credits for bursty workloads.",
+    "keyTip": "In-memory database = R instance. Compute-heavy video transcoding = C instance. High-speed local NVMe IOPS = I instance."
+  },
+  {
+    "id": "fc-comp-07",
+    "category": "Compute",
+    "topic": "AWS Fargate vs EC2 Launch Type for ECS/EKS",
+    "front": "When should you choose AWS Fargate over the EC2 launch type for containers?",
+    "back": "• AWS Fargate: Serverless container compute. No EC2 instances, OS patching, or cluster capacity planning to manage. You pay purely for requested vCPU and memory. Ideal for microservices, standard web apps.\n• EC2 Launch Type: You manage the underlying EC2 hosts, OS patching, instance families, and EBS volume mapping. Required if you need GPU instances, custom kernel modules, or specific placement groups.",
+    "keyTip": "Zero server management and serverless container pricing = AWS Fargate."
+  },
+  {
+    "id": "fc-comp-08",
+    "category": "Compute",
+    "topic": "EC2 Auto Scaling Scaling Policies",
+    "front": "What is the difference between Target Tracking, Step Scaling, and Scheduled Scaling?",
+    "back": "• Target Tracking Scaling: Scales automatically to maintain a specific metric at a target value (e.g. keep average CPU at 60%, or ALB request count per target at 1000). Easiest to configure.\n• Step Scaling: Increases or decreases capacity in distinct steps based on the size of the alarm breach (e.g., +1 instance at 60% CPU, +3 instances at 80% CPU).\n• Scheduled Scaling: Adjusts capacity ahead of predictable recurring traffic patterns (e.g. scale up every Monday at 8 AM).",
+    "keyTip": "Keep average CPU or ALB request count at a steady target = Target Tracking Scaling."
+  },
+  {
+    "id": "fc-comp-09",
+    "category": "Compute",
+    "topic": "AWS Lambda in VPC Networking",
+    "front": "How does AWS Lambda connect to resources inside a private Amazon VPC?",
+    "back": "• Lambda uses Hyperplane ENIs (shared network interfaces) inside your VPC subnets.\n• Lambda functions inside a VPC DO NOT have public internet access by default, even in a public subnet!\n• Outbound internet access from a VPC-enabled Lambda requires routing through a NAT Gateway located in a public subnet.\n• Accessing S3 and DynamoDB from Lambda without NAT Gateway costs requires Gateway VPC Endpoints.",
+    "keyTip": "Lambda inside a VPC needs a NAT Gateway to reach the public internet, or VPC Endpoints for private AWS service access."
+  },
+  {
+    "id": "fc-comp-10",
+    "category": "Compute",
+    "topic": "AWS Elastic Beanstalk vs CloudFormation",
+    "front": "When should you use AWS Elastic Beanstalk instead of AWS CloudFormation?",
+    "back": "• AWS Elastic Beanstalk: Platform as a Service (PaaS). Developers simply upload application code (.zip, Docker, Java, Node.js), and Beanstalk automatically handles provisioning, load balancing, auto-scaling, and health monitoring.\n• AWS CloudFormation: Infrastructure as Code (IaC). Declarative templates (JSON/YAML) defining ANY AWS resource across the entire catalog. Complete control over architecture and configuration.",
+    "keyTip": "Deploying web applications quickly with zero manual infrastructure configuration = Elastic Beanstalk."
+  },
+  {
+    "id": "fc-dec-01",
+    "category": "Decoupling",
+    "topic": "Amazon SQS Standard vs FIFO Queues",
+    "front": "What are the differences between SQS Standard and SQS FIFO?",
+    "back": "• SQS Standard: Unlimited throughput. At-least-once delivery (occasional duplicate messages). Best-effort ordering.\n• SQS FIFO: Exactly-once processing. Strict First-In-First-Out ordering. Default 300 msg/s (up to 3,000 msg/s with batching, or 70,000+ with High Throughput FIFO mode). Queue name MUST end with '.fifo'. Requires MessageGroupId (for grouping) and MessageDeduplicationId.",
+    "keyTip": "If the scenario states 'orders must be processed in the exact sequence they were placed without duplicates', choose SQS FIFO."
+  },
+  {
+    "id": "fc-dec-02",
+    "category": "Decoupling",
+    "topic": "SQS Visibility Timeout & Long Polling",
+    "front": "What are SQS Visibility Timeout and Long Polling?",
+    "back": "• Visibility Timeout: The period of time (default 30s, max 12 hours) a message is hidden from other workers after being read by a consumer. If processing takes longer, call ChangeMessageVisibility to extend it.\n• Long Polling (WaitTimeSeconds > 0): Consumer waits up to 20 seconds for messages to arrive in an empty queue before returning. Slashes empty receive costs and reduces latency.",
+    "keyTip": "To prevent duplicate processing of long-running tasks, increase Visibility Timeout. To cut SQS API costs, enable Long Polling."
+  },
+  {
+    "id": "fc-dec-03",
+    "category": "Decoupling",
+    "topic": "SNS + SQS Fan-Out Pattern",
+    "front": "How does the SNS + SQS Fan-Out pattern work and why is it used?",
+    "back": "• 1 Publisher sends a message to an Amazon SNS Topic.\n• Multiple Amazon SQS queues subscribe to that same SNS topic.\n• SNS replicates the message simultaneously to all subscribing queues.\n• Each downstream microservice independently reads from its own SQS queue at its own pace with distinct retry logic and DLQs.",
+    "keyTip": "Broadcast 1 event to multiple independent consumer services without coupling = SNS Fan-Out to SQS."
+  },
+  {
+    "id": "fc-dec-04",
+    "category": "Decoupling",
+    "topic": "Amazon EventBridge",
+    "front": "What makes Amazon EventBridge superior to Amazon SNS for complex event routing?",
+    "back": "• Serverless event bus connecting application data from custom apps, 3rd-party SaaS (Datadog, Zendesk, Salesforce), and AWS services.\n• Content-based event filtering on payload JSON attributes.\n• Schema Registry: Generates code bindings for event formats automatically.\n• Archive & Replay: Stores past events and allows replaying past transactions during debugging or disaster recovery.\n• API Destinations: Delivers events directly to external HTTP APIs without Lambda.",
+    "keyTip": "Advanced JSON content filtering, SaaS integrations, or replaying past events = Amazon EventBridge."
+  },
+  {
+    "id": "fc-dec-05",
+    "category": "Decoupling",
+    "topic": "AWS Step Functions (Standard vs Express Workflows)",
+    "front": "How do you choose between Step Functions Standard and Express Workflows?",
+    "back": "• Standard Workflows: Long-running orchestrations (up to 1 year!). Exactly-once execution. Full execution history in console. Billed per state transition ($0.025/1k transitions). Ideal for human approvals, credit card verification, machine learning pipelines.\n• Express Workflows: High-volume event-driven microservice workflows (duration up to 5 minutes). At-least-once execution. Up to 100,000+ executions/sec. Billed on execution duration and memory. Ideal for IoT data ingestion, payment authorization.",
+    "keyTip": "Workflows requiring human approval or running > 5 minutes = Standard. High-throughput event processing < 5 min = Express."
+  },
+  {
+    "id": "fc-dec-06",
+    "category": "Decoupling",
+    "topic": "Amazon MQ vs Amazon SQS / SNS",
+    "front": "When must an enterprise use Amazon MQ instead of SQS or SNS?",
+    "back": "• Amazon MQ: Managed message broker for open-source industry-standard protocols: JMS, NMS, AMQP 0-9-1, AMQP 1.0, STOMP, MQTT, OpenWire (Apache ActiveMQ and RabbitMQ).\n• Used when migrating legacy on-premises applications to AWS without rewriting application messaging code.\n• SQS and SNS use proprietary AWS APIs; Amazon MQ supports existing JMS/AMQP code directly.",
+    "keyTip": "Migrating legacy message-oriented middleware (RabbitMQ, ActiveMQ, IBM MQ) with zero code rewrites = Amazon MQ."
+  },
+  {
+    "id": "fc-dec-07",
+    "category": "Decoupling",
+    "topic": "SQS Dead-Letter Queues (DLQ) & Redrive",
+    "front": "What is an SQS Dead-Letter Queue and how do you redrive messages?",
+    "back": "• Isolates 'poison pill' messages that fail processing after maxReceiveCount attempts (e.g. 3 attempts).\n• Prevents buggy messages from blocking queue consumption.\n• SQS DLQ Redrive: Built-in feature that lets administrators inspect failed messages and redrive them back to the source queue once bugs are fixed.",
+    "keyTip": "Unprocessed messages stuck in an infinite retry loop = Configure a Dead-Letter Queue with maxReceiveCount."
+  },
+  {
+    "id": "fc-dec-08",
+    "category": "Decoupling",
+    "topic": "SNS Message Filtering & Deduplication",
+    "front": "How does SNS Message Filtering reduce unnecessary subscriber processing?",
+    "back": "• Subscribers attach Subscription Filter Policies (JSON) to their SNS subscriptions.\n• SNS evaluates message attributes (e.g., {'store': ['online', 'mobile']}) before delivering.\n• Only matching messages are delivered to that specific SQS queue or endpoint.\n• Prevents consumer services from polling and discarding messages they don't care about, saving compute and SQS API costs.",
+    "keyTip": "Filtering messages before they reach consumer queues = SNS Subscription Filter Policy."
+  },
+  {
+    "id": "fc-dec-09",
+    "category": "Decoupling",
+    "topic": "Amazon Kinesis Data Streams Capacity Modes",
+    "front": "What is the difference between Kinesis On-Demand and Provisioned capacity mode?",
+    "back": "• Provisioned Mode: You specify the number of shards (each shard = 1 MB/s write, 2 MB/s read). Billed per shard-hour. Cheaper for predictable, steady-state high-volume streaming.\n• On-Demand Mode: Automatically scales throughput up to 200 MB/s write and 400 MB/s read without capacity management. Billed per stream-hour and per GB data ingested. Ideal for unpredictable streaming.",
+    "keyTip": "Unpredictable streaming data volume without manual shard management = Kinesis On-Demand Mode."
+  },
+  {
+    "id": "fc-dec-10",
+    "category": "Decoupling",
+    "topic": "Amazon AppSync (GraphQL) vs API Gateway",
+    "front": "When should you choose Amazon AppSync over Amazon API Gateway?",
+    "back": "• Amazon AppSync: Managed GraphQL service. Allows client applications to query multiple data sources (DynamoDB, Lambda, Aurora) in a single API call, fetching only requested fields.\n• Real-Time Subscriptions: Built-in WebSocket subscriptions for live data synchronization across mobile/web clients.\n• Offline Data Sync: Built-in local caching and conflict resolution for disconnected mobile applications.",
+    "keyTip": "GraphQL APIs, real-time multi-device sync, and mobile offline data synchronization = Amazon AppSync."
+  },
+  {
+    "id": "fc-dr-01",
+    "category": "Disaster Recovery",
+    "topic": "The 4 Disaster Recovery Strategies",
+    "front": "What are the 4 AWS Disaster Recovery strategies ranked by Cost and RTO/RPO?",
+    "back": "1. Backup and Restore: Lowest cost, highest RTO/RPO (hours). Data backed up to S3/cross-region.\n2. Pilot Light: Core components run 24/7 (DB replication active, minimal AMIs ready). Scaled up during disaster (RTO: tens of minutes).\n3. Warm Standby: Scaled-down version of full environment always running. Can quickly scale to full capacity (RTO: minutes).\n4. Multi-Region Active-Active: Highest cost, lowest RTO/RPO (near zero). All regions actively serve traffic.",
+    "keyTip": "RPO = Maximum tolerable data loss in time. RTO = Maximum tolerable downtime before service is restored."
+  },
+  {
+    "id": "fc-dr-02",
+    "category": "Disaster Recovery",
+    "topic": "RTO vs RPO Definitions",
+    "front": "What is the critical difference between RTO and RPO in disaster recovery planning?",
+    "back": "• RPO (Recovery Point Objective): Measures acceptable DATA LOSS in terms of time. How much data can the business afford to lose? (e.g., RPO = 1 hour means backups must occur every hour; you may lose up to 1 hour of data).\n• RTO (Recovery Time Objective): Measures acceptable DOWNTIME in terms of time. How long can the business afford to be down before service is restored? (e.g., RTO = 15 minutes means services must be online within 15 minutes).",
+    "keyTip": "RPO = Data Loss in time. RTO = Downtime before recovery. Lower RTO/RPO means higher architecture cost."
+  },
+  {
+    "id": "fc-dr-03",
+    "category": "Disaster Recovery",
+    "topic": "AWS Backup Centralized Governance",
+    "front": "What features make AWS Backup the preferred tool for centralized enterprise data protection?",
+    "back": "• Policy-based centralized backup service supporting EBS, RDS, Aurora, DynamoDB, EFS, FSx, EC2, and S3.\n• Cross-Region and Cross-Account Backup: Copies backups automatically to secondary regions and isolated security accounts.\n• AWS Backup Vault Lock: Enforces WORM (Write Once, Read Many) compliance; prevents any user (even root) from deleting backups before expiration.\n• Automated lifecycle transitions to cold storage for long-term cost reduction.",
+    "keyTip": "Centralized, automated cross-account backups with WORM protection across multiple AWS services = AWS Backup."
+  },
+  {
+    "id": "fc-dr-04",
+    "category": "Disaster Recovery",
+    "topic": "Route 53 DNS Failover with Health Checks",
+    "front": "How does Route 53 execute automated health-check-driven failover?",
+    "back": "• Route 53 Health Checks monitor endpoint health via HTTP/HTTPS/TCP, CloudWatch Alarms, or calculated health checks.\n• For alias records pointing to ALBs, enable 'Evaluate Target Health' to leverage internal load balancer health checks directly.\n• Active-Passive Failover: Primary record routes 100% of traffic when healthy; fails over to Secondary record (e.g. S3 static site or standby region) when primary fails.\n• Active-Active Failover: Uses Latency or Weighted routing with health checks; Route 53 stops returning unhealthy endpoints.",
+    "keyTip": "Route 53 alias record pointing to ALB: Always enable 'Evaluate Target Health' for automated failover."
+  },
+  {
+    "id": "fc-dr-05",
+    "category": "Disaster Recovery",
+    "topic": "Aurora Global Database Failover vs Switchover",
+    "front": "What is the difference between Aurora Global DB Planned Switchover and Unplanned Failover?",
+    "back": "• Planned Switchover (Rotation): Promotes a secondary region to primary with ZERO data loss (synchronizes replication prior to promotion). Used for DR drills or maintenance.\n• Unplanned Failover (Disaster): Promotes a secondary region to standalone cluster in < 1 minute during a total regional outage. Minimal replication lag (typically < 1 second). Requires updating application DNS to the new primary endpoint.",
+    "keyTip": "Planned DR drill with zero data loss = Aurora Global Database Managed Switchover."
+  },
+  {
+    "id": "fc-dr-06",
+    "category": "Disaster Recovery",
+    "topic": "AWS Elastic Disaster Recovery (AWS DRS)",
+    "front": "What is AWS Elastic Disaster Recovery (DRS) and how does it optimize DR costs?",
+    "back": "• Block-level, continuous asynchronous replication of physical servers, virtual machines, or EC2 instances into a low-cost staging area in AWS.\n• Staging area uses small EC2 replication instances and low-cost EBS gp3 storage (no expensive compute running 24/7).\n• During a disaster, DRS automatically launches thousands of full-capacity recovery instances in minutes (RTO: minutes, RPO: seconds).\n• Serves as an affordable Pilot Light / Warm Standby replacement for on-prem to AWS or cross-region DR.",
+    "keyTip": "Continuous block-level server replication with low-cost staging and fast instance launch during disaster = AWS DRS."
+  },
+  {
+    "id": "fc-dr-07",
+    "category": "Disaster Recovery",
+    "topic": "EBS Fast Snapshot Restore (FSR)",
+    "front": "Why is EBS Fast Snapshot Restore (FSR) used in mission-critical recovery?",
+    "back": "• Standard EBS volumes restored from snapshots suffer from 'lazy loading' (blocks must be pulled from S3 upon first read, causing latency spikes).\n• Fast Snapshot Restore (FSR) delivers fully initialized, maximum performance EBS volumes immediately upon creation with ZERO I/O latency penalty.\n• Ideal for rapid DR recovery, VDI booting, and fast test environment creation.",
+    "keyTip": "Eliminate initial read latency spikes on newly restored EBS volumes = Enable Fast Snapshot Restore (FSR)."
+  },
+  {
+    "id": "fc-dr-08",
+    "category": "Disaster Recovery",
+    "topic": "DynamoDB Point-in-Time Recovery (PITR)",
+    "front": "What protection does DynamoDB Point-in-Time Recovery (PITR) provide?",
+    "back": "• Continuous automated backups of DynamoDB table data for the last 35 days.\n• Protects against accidental write or delete operations (e.g. bad deployment or rogue script wiping data).\n• Allows restoring the table to any second in the past 35 days up to the preceding 5 minutes.\n• Restores to a NEW DynamoDB table without impacting production performance.",
+    "keyTip": "Protection against accidental DynamoDB deletion with per-second restoration granularity = Point-in-Time Recovery (PITR)."
+  },
+  {
+    "id": "fc-dr-09",
+    "category": "Disaster Recovery",
+    "topic": "Amazon S3 Versioning & MFA Delete",
+    "front": "How do S3 Versioning and MFA Delete protect against accidental or malicious deletion?",
+    "back": "• S3 Versioning: Protects against accidental overwrites and deletes. A standard delete only places a 'Delete Marker' (older versions remain recoverable).\n• Permanent Deletion: Requires deleting specific Version IDs explicitly.\n• MFA Delete: Requires multi-factor authentication (TOTP/hardware token) to permanently delete an object version or change bucket versioning state. Can only be enabled via AWS CLI/API using the Root account.",
+    "keyTip": "Preventing rogue administrators from permanently deleting backup versions = S3 MFA Delete."
+  },
+  {
+    "id": "fc-dr-10",
+    "category": "Disaster Recovery",
+    "topic": "AWS Fault Injection Simulator (FIS)",
+    "front": "What is AWS Fault Injection Simulator (FIS) and why is it used?",
+    "back": "• Fully managed Chaos Engineering service for running controlled fault injection experiments on AWS workloads.\n• Simulates real-world failures: CPU stress, memory exhaustion, terminating EC2 instances, draining ECS tasks, pausing RDS replication, introducing network latency.\n• Verifies that monitoring alarms, auto-healing, and multi-AZ failovers work as designed before outages occur in production.",
+    "keyTip": "Validating architectural resiliency through controlled chaos engineering experiments = AWS FIS."
+  },
+  {
+    "id": "fc-ana-01",
+    "category": "Analytics",
+    "topic": "Amazon Athena vs Amazon Redshift",
+    "front": "How do you choose between Amazon Athena and Amazon Redshift?",
+    "back": "• Amazon Athena: Serverless interactive query engine for ad-hoc SQL directly on S3 data lakes. Billed per TB scanned ($5/TB). No servers to manage, ideal for infrequent or exploratory queries.\n• Amazon Redshift: Full-scale enterprise data warehouse (OLAP). Massively Parallel Processing (MPP). Continuous 24/7 cluster compute for complex analytical joins, high concurrency reporting, and business intelligence (BI) dashboards.",
+    "keyTip": "Sporadic/ad-hoc SQL queries on S3 files = Athena. 24/7 enterprise reporting with fast sub-second complex multi-table joins = Redshift."
+  },
+  {
+    "id": "fc-ana-02",
+    "category": "Analytics",
+    "topic": "Kinesis Data Streams vs Amazon Data Firehose",
+    "front": "When should you use Amazon Kinesis Data Streams vs Amazon Data Firehose?",
+    "back": "• Kinesis Data Streams: Custom real-time streaming. Retains data from 24 hours up to 365 days. Multiple custom consumers (KCL, Lambda) reading simultaneously. Strict ordering per partition key.\n• Amazon Data Firehose: Serverless delivery stream. Direct automated ingestion to Amazon S3, Redshift, OpenSearch, Splunk, or HTTP endpoints. Near real-time (minimum 60-second buffer interval). NO custom consumer applications.",
+    "keyTip": "Ingesting data directly to S3 or Redshift with zero consumer code = Firehose. Custom sub-second real-time multi-consumer analytics = Data Streams."
+  },
+  {
+    "id": "fc-ana-03",
+    "category": "Analytics",
+    "topic": "Amazon EMR (Elastic MapReduce)",
+    "front": "When is Amazon EMR required instead of Athena or Redshift?",
+    "back": "• Managed big data platform for running distributed open-source frameworks: Apache Spark, Hadoop, Presto, Flink, Hive, and HBase.\n• Ideal for petabyte-scale data processing, machine learning data transformations, graph analytics, and custom MapReduce algorithms.\n• Can run on EC2 instances, EKS containers, or serverless (EMR Serverless).",
+    "keyTip": "Processing big data using Apache Spark, Hadoop, or custom open-source frameworks = Amazon EMR."
+  },
+  {
+    "id": "fc-ana-04",
+    "category": "Analytics",
+    "topic": "AWS Glue ETL & Data Catalog",
+    "front": "What are the core components of AWS Glue in an S3 data lake?",
+    "back": "• AWS Glue Data Catalog: Centralized persistent metadata store storing table schemas, partition information, and data locations in S3.\n• AWS Glue Crawlers: Periodically inspects S3 buckets, infers file schemas (JSON, CSV, Parquet), and automatically registers or updates tables in the Data Catalog.\n• AWS Glue ETL Jobs: Serverless Spark jobs that extract, clean, transform, and convert raw data to columnar Parquet format.",
+    "keyTip": "Automatically discovering schemas of S3 files and updating Athena metadata = AWS Glue Crawler."
+  },
+  {
+    "id": "fc-ana-05",
+    "category": "Analytics",
+    "topic": "Redshift Serverless vs Provisioned Redshift",
+    "front": "When should you choose Amazon Redshift Serverless over provisioned clusters?",
+    "back": "• Redshift Serverless: Automatically provisions and scales data warehouse capacity (RPUs - Redshift Processing Units) based on query complexity.\n• Automatically pauses when idle to save costs.\n• Ideal for unpredictable or intermittent analytical queries without managing cluster nodes, sizing, or concurrency scaling.",
+    "keyTip": "Variable, unpredictable enterprise analytical query demands without maintaining a 24/7 cluster = Redshift Serverless."
+  },
+  {
+    "id": "fc-ana-06",
+    "category": "Analytics",
+    "topic": "Optimizing Amazon Athena Performance & Cost",
+    "front": "What are the 3 golden rules to optimize Amazon Athena query speed and reduce scanned bytes?",
+    "back": "1. Columnar Storage: Convert raw JSON/CSV data into Apache Parquet or ORC format (Athena only scans requested columns, saving up to 90% in scanned bytes).\n2. Partitioning: Partition S3 data by date (year/month/day) or region; use WHERE clauses to prune unneeded partitions.\n3. Compression: Compress files with Snappy or GZIP to reduce file size and I/O scan time.",
+    "keyTip": "Convert data to Apache Parquet format and partition by date to slash Athena costs by up to 90%."
+  },
+  {
+    "id": "fc-ana-07",
+    "category": "Analytics",
+    "topic": "Amazon OpenSearch Service",
+    "front": "When is Amazon OpenSearch Service the optimal architectural choice?",
+    "back": "• Purpose-built for operational log analytics, full-text search, application monitoring, and clickstream analysis.\n• Integrates with Logstash, Fluentd, CloudWatch Logs, and Amazon Data Firehose.\n• OpenSearch Dashboards provides real-time visualization of server logs, VPC Flow Logs, and audit events.\n• Supports fuzzy search, autocomplete, and relevance ranking.",
+    "keyTip": "Full-text search engine or interactive log analytics and dashboards = Amazon OpenSearch Service."
+  },
+  {
+    "id": "fc-ana-08",
+    "category": "Analytics",
+    "topic": "Amazon QuickSight Embedded BI",
+    "front": "What capabilities does Amazon QuickSight provide for business analytics?",
+    "back": "• Cloud-powered, serverless Business Intelligence (BI) visualization service.\n• SPICE Engine (Super-fast, Parallel, In-memory Calculation Engine): Delivers sub-second dashboard performance for thousands of concurrent users.\n• Machine Learning Insights: Natural language querying (QuickSight Q), anomaly detection, and forecasting.\n• Can securely embed dashboards into external portals and mobile apps with IAM/SAML authentication.",
+    "keyTip": "Serverless BI dashboards with in-memory calculation (SPICE) and machine learning insights = Amazon QuickSight."
+  },
+  {
+    "id": "fc-ana-09",
+    "category": "Analytics",
+    "topic": "Amazon MSK (Managed Streaming for Apache Kafka)",
+    "front": "When should an enterprise choose Amazon MSK over Amazon Kinesis?",
+    "back": "• Amazon MSK: Fully managed Apache Kafka service. 100% open-source Kafka API compatibility.\n• Use when migrating existing on-premises Kafka clusters, using Kafka Connect connectors, or standardizing on open-source streaming tooling.\n• Kinesis is a proprietary AWS API, whereas MSK allows running native Kafka producers and consumers without code changes.",
+    "keyTip": "Migrating existing Apache Kafka producers/consumers with zero code rewrites = Amazon MSK."
+  },
+  {
+    "id": "fc-ana-10",
+    "category": "Analytics",
+    "topic": "Redshift Spectrum for S3 Querying",
+    "front": "What is Amazon Redshift Spectrum and how does it relate to Amazon S3?",
+    "back": "• Allows an Amazon Redshift cluster to run SQL queries directly against exabytes of data stored in Amazon S3 data lakes without loading data into Redshift tables.\n• Allows joining local Redshift tables with external S3 tables in a single SQL query.\n• Leverages the AWS Glue Data Catalog for external table schemas.",
+    "keyTip": "Joining local data warehouse tables with historical S3 data lake files in a single query = Redshift Spectrum."
+  },
+  {
+    "id": "fc-gov-01",
+    "category": "Governance",
+    "topic": "CloudWatch vs CloudTrail vs AWS Config",
+    "front": "How do you distinguish between CloudWatch, CloudTrail, and AWS Config?",
+    "back": "• Amazon CloudWatch: METRICS, LOGS & PERFORMANCE monitoring. Triggers alarms, tracks CPU, memory, custom metrics, and application log streams.\n• AWS CloudTrail: AUDIT & API GOVERNANCE. Records who called what API, from which IP, and when (identity, timestamp, request parameters).\n• AWS Config: CONFIGURATION COMPLIANCE & CHANGE AUDITING. Evaluates resource configurations over time against desired compliance rules (e.g. is S3 bucket public? is EBS encrypted?).",
+    "keyTip": "'Who made this API call?' = CloudTrail. 'Is this resource configured compliantly?' = AWS Config. 'What is the CPU usage?' = CloudWatch."
+  },
+  {
+    "id": "fc-gov-02",
+    "category": "Governance",
+    "topic": "AWS Organizations OU Hierarchy & SCP Inheritance",
+    "front": "How do Service Control Policies (SCPs) inherit permissions in AWS Organizations?",
+    "back": "• Hierarchical inheritance: Policies applied at the Root apply to all Organizational Units (OUs) and accounts below it.\n• An explicit DENY at ANY parent level (Root or OU) CANNOT be overridden by an Allow policy at a child OU or account.\n• To allow an action, EVERY level in the hierarchy from Root down to the account must have an explicit ALLOW (default FullAWSAccess).",
+    "keyTip": "An explicit Deny at the Root level permanently blocks that action across all child OUs and accounts without exception."
+  },
+  {
+    "id": "fc-gov-03",
+    "category": "Governance",
+    "topic": "AWS Control Tower vs AWS Landing Zone",
+    "front": "What is AWS Control Tower and what are Guardrails?",
+    "back": "• AWS Control Tower sets up and governs a secure, compliant multi-account AWS environment (Landing Zone) following best practices.\n• Account Factory: Automates provisioning of new compliant member accounts.\n• Mandatory Guardrails: Preventive (implemented as SCPs) and Detective (implemented as AWS Config rules).\n• Sets up centralized logging and audit accounts automatically.",
+    "keyTip": "Automated, turnkey multi-account governance and landing zone setup = AWS Control Tower."
+  },
+  {
+    "id": "fc-gov-04",
+    "category": "Governance",
+    "topic": "AWS Config Automated Remediation",
+    "front": "How does AWS Config automatically remediate non-compliant resources?",
+    "back": "• When a resource violates an AWS Config Rule (e.g., S3 bucket allows public read), AWS Config flags it as Non-Compliant.\n• Config Remediation triggers an AWS Systems Manager (SSM) Automation document.\n• The SSM Automation document executes corrective actions (e.g. attaches private bucket policy, closes security group port, disables public IP).",
+    "keyTip": "Detecting compliance violations and automatically fixing them without human intervention = AWS Config + SSM Automation."
+  },
+  {
+    "id": "fc-gov-05",
+    "category": "Governance",
+    "topic": "CloudWatch Logs Insights & Metric Filters",
+    "front": "How do you extract real-time metrics and trigger alarms from application text logs?",
+    "back": "• CloudWatch Logs Metric Filters: Inspects incoming log streams matching a pattern (e.g., '[ip, user, timestamp, request, status_code=500, ...]').\n• Generates a numerical CloudWatch Metric incrementing each time the pattern occurs.\n• A standard CloudWatch Alarm is configured on the metric to trigger notifications (SNS) or Auto Scaling actions.\n• CloudWatch Logs Insights provides fast interactive query syntax to search and analyze log lines.",
+    "keyTip": "Triggering alarms based on specific error strings (HTTP 500, ERROR) in log files = CloudWatch Metric Filter + CloudWatch Alarm."
+  },
+  {
+    "id": "fc-gov-06",
+    "category": "Governance",
+    "topic": "AWS CloudTrail Insights",
+    "front": "What does CloudTrail Insights detect that standard CloudTrail cannot?",
+    "back": "• Standard CloudTrail logs all API calls verbatim.\n• CloudTrail Insights uses machine learning to establish a baseline of normal API activity in your account.\n• Automatically flags anomalous spikes in API calls or error codes (e.g., unexpected burst of IAM AssumeRole calls, spike in EC2 RunInstances, or sudden burst of AccessDenied errors).",
+    "keyTip": "Detecting abnormal spikes in API calling volume or error rates across your AWS account = CloudTrail Insights."
+  },
+  {
+    "id": "fc-gov-07",
+    "category": "Governance",
+    "topic": "AWS Budgets vs AWS Cost Explorer",
+    "front": "How do you choose between AWS Budgets and AWS Cost Explorer?",
+    "back": "• AWS Cost Explorer: Retrospective historical cost analysis and future forecasting tool. Visualizes spending breakdown by service, tag, account, or region. Provides Savings Plans recommendations.\n• AWS Budgets: Proactive financial alerting tool. Sets custom spending and usage budgets. Sends alerts (SNS/Email) or triggers automated actions (e.g. stop EC2 instance via SSM) when forecasted or actual costs exceed thresholds.",
+    "keyTip": "Proactive alerts when spending exceeds budget = AWS Budgets. Historical cost breakdown and graphical reporting = Cost Explorer."
+  },
+  {
+    "id": "fc-gov-08",
+    "category": "Governance",
+    "topic": "AWS Compute Optimizer",
+    "front": "What recommendations does AWS Compute Optimizer provide?",
+    "back": "• Uses machine learning on historical CloudWatch metrics (CPU, memory, storage, network) to identify over-provisioned or under-provisioned resources.\n• Recommends optimal EC2 instance types, EBS volume types, Lambda function memory sizes, and ECS on Fargate task configurations.\n• Highlights cost reduction opportunities without degrading workload performance.",
+    "keyTip": "Automated machine learning recommendations to right-size EC2, EBS, and Lambda = AWS Compute Optimizer."
+  },
+  {
+    "id": "fc-gov-09",
+    "category": "Governance",
+    "topic": "AWS Systems Manager Patch Manager",
+    "front": "How does AWS Systems Manager Patch Manager automate OS security updates?",
+    "back": "• Automates patching of operating systems (Linux and Windows) on EC2 instances and on-premises VMs.\n• Patch Baselines: Defines approved security patches (e.g. auto-approve critical security CVE patches 7 days after release).\n• Maintenance Windows: Schedules patch installation during off-peak maintenance periods to prevent business disruption.",
+    "keyTip": "Automating OS security patch rollout across EC2 fleets on defined schedules = SSM Patch Manager."
+  },
+  {
+    "id": "fc-gov-10",
+    "category": "Governance",
+    "topic": "AWS Trusted Advisor",
+    "front": "What are the 5 core pillars evaluated by AWS Trusted Advisor?",
+    "back": "1. Cost Optimization (idle resources, unattached EBS, underutilized DBs).\n2. Performance (service limits, high rule counts).\n3. Security (MFA on root, open port 22/3389, public S3 buckets).\n4. Fault Tolerance (missing backups, single AZ RDS, auto scaling health).\n5. Service Quotas (alerts when approaching quota limits).",
+    "keyTip": "Turnkey recommendations across Cost, Security, Fault Tolerance, Performance, and Service Quotas = AWS Trusted Advisor."
+  },
+  {
+    "id": "fc-mig-01",
+    "category": "Migration",
+    "topic": "AWS Snow Family: Snowcone vs Snowball Edge & Petabyte Migrations",
+    "front": "How do you choose between AWS Snowcone, AWS Snowball Edge, and Direct Connect/DataSync for large migrations?",
+    "back": "• AWS Snowcone: Ultra-portable, ruggedized device (4.5 lbs). Up to 8 TB usable SSD storage. Optional EC2 compute. Can be drone-shipped.\n• AWS Snowball Edge Storage Optimized: 80 TB HDD or up to 210 TB NVMe usable storage. Ideal for offline data migrations from tens of TBs to multiple PBs using parallel devices.\n• AWS Snowball Edge Compute Optimized: 104 vCPUs, GPU options, 28 TB NVMe. Built for edge computing, ML inference, and video analysis in disconnected environments.\n• Multi-Petabyte Online Migrations: Pair AWS Direct Connect (10/100 Gbps) with AWS DataSync rather than retired legacy truck appliances.",
+    "keyTip": "Multi-PB offline = parallel Snowball Edge devices (online = Direct Connect + DataSync). Tens to hundreds of TBs = Snowball Edge. Disconnected edge = Snowcone."
+  },
+  {
+    "id": "fc-mig-02",
+    "category": "Migration",
+    "topic": "AWS Application Migration Service (AWS MGN)",
+    "front": "What is AWS Application Migration Service (MGN) and how does it work?",
+    "back": "• The primary recommended service for lift-and-shift migrations of physical, virtual, and cloud-based servers to AWS.\n• Continuous block-level replication of source disks to a low-cost staging area in AWS without application downtime.\n• Minimizes cutover downtime to minutes by performing non-disruptive migration cutover tests prior to final migration cutover.",
+    "keyTip": "Lift-and-shift server migration with continuous block-level replication and minimal cutover downtime = AWS MGN."
+  },
+  {
+    "id": "fc-mig-03",
+    "category": "Migration",
+    "topic": "AWS Database Migration Service (AWS DMS)",
+    "front": "How does AWS Database Migration Service (DMS) achieve near-zero downtime database migrations?",
+    "back": "• Supports homogeneous migrations (e.g. Oracle to Oracle, PostgreSQL to PostgreSQL) and heterogeneous migrations (e.g. Oracle to Aurora PostgreSQL).\n• Full Load + Ongoing Replication (Change Data Capture - CDC): Reads source transaction logs continuously to keep target in sync while source remains live.\n• Final cutover happens in seconds/minutes by updating application connection strings.",
+    "keyTip": "Continuous database replication with Change Data Capture (CDC) for near-zero downtime migration = AWS DMS."
+  },
+  {
+    "id": "fc-mig-04",
+    "category": "Migration",
+    "topic": "AWS Schema Conversion Tool (AWS SCT)",
+    "front": "When is AWS Schema Conversion Tool (SCT) required alongside AWS DMS?",
+    "back": "• Required for HETEROGENEOUS database migrations (different database engines, e.g., Microsoft SQL Server or Oracle to Amazon Aurora MySQL/PostgreSQL).\n• Automatically converts database schemas, stored procedures, views, functions, and SQL statements to the target database engine format.\n• Generates an executive assessment report highlighting manual conversion tasks required for non-compatible proprietary SQL code.",
+    "keyTip": "Converting stored procedures and schemas from commercial to open-source database engines = AWS SCT."
+  },
+  {
+    "id": "fc-mig-05",
+    "category": "Migration",
+    "topic": "AWS DataSync Protocols & Integration",
+    "front": "What storage systems and protocols does AWS DataSync support?",
+    "back": "• On-premises protocols: NFS, SMB, Object (S3-compatible), HDFS.\n• AWS Storage services: Amazon S3, Amazon EFS, Amazon FSx (all types).\n• Features end-to-end data validation (checksums), automatic network throttle scheduling, and encryption in transit (TLS).\n• Up to 10x faster than open-source file sync tools (rsync) by parallelizing transfer over multithreaded network connections.",
+    "keyTip": "High-performance automated online file data migration between on-prem NFS/SMB and AWS S3/EFS = AWS DataSync."
+  },
+  {
+    "id": "fc-mig-06",
+    "category": "Migration",
+    "topic": "AWS Transfer Family (SFTP, FTPS, FTP, AS2)",
+    "front": "How does AWS Transfer Family modernize legacy file transfer workflows?",
+    "back": "• Fully managed, serverless gateway supporting SFTP, FTPS, FTP, and AS2 protocols.\n• Inbound files are stored directly as native objects in Amazon S3 or native files in Amazon EFS.\n• Existing business partners and legacy clients continue using standard SFTP/FTP clients and SSH keys with ZERO client-side changes.\n• Triggers automated post-processing via S3 event notifications and AWS Lambda.",
+    "keyTip": "Replacing legacy SFTP servers with a serverless solution storing files directly in S3 = AWS Transfer Family."
+  },
+  {
+    "id": "fc-mig-07",
+    "category": "Migration",
+    "topic": "The 7 Rs of Cloud Migration Strategy",
+    "front": "What are the 7 Rs of cloud migration defined by AWS?",
+    "back": "1. Rehost (Lift-and-shift): Move servers as-is without architecture changes (AWS MGN).\n2. Replatform (Lift-tinker-and-shift): Small optimizations without changing core code (e.g. move DB to RDS, app to Elastic Beanstalk).\n3. Refactor / Re-architect: Redesign natively for cloud (microservices, serverless Lambda, DynamoDB).\n4. Repurchase: Drop existing software and switch to SaaS (e.g. Salesforce).\n5. Retain: Keep on-premises (depreciation or compliance).\n6. Retire: Decommission unneeded servers.\n7. Relocate: Move VMware VMs to VMware Cloud on AWS.",
+    "keyTip": "Lift-and-shift = Rehost. Move to managed DB without code change = Replatform. Complete redesign = Refactor."
+  },
+  {
+    "id": "fc-mig-08",
+    "category": "Migration",
+    "topic": "AWS Migration Hub",
+    "front": "What is the role of AWS Migration Hub?",
+    "back": "• Single centralized dashboard to track and monitor the progress of application migrations across multiple AWS and partner tools (AWS MGN, AWS DMS, CloudEndure).\n• Groups servers into distinct applications to track progress at the business application level rather than individual server level.\n• Helps identify migration dependencies and track status across different migration waves.",
+    "keyTip": "Centralized single-pane-of-glass tracking for multi-server enterprise migration progress = AWS Migration Hub."
+  },
+  {
+    "id": "fc-mig-09",
+    "category": "Migration",
+    "topic": "AWS Application Discovery Service",
+    "front": "How does AWS Application Discovery Service discover on-premises infrastructure?",
+    "back": "• Agentless Collector (for VMware): Deploys as a virtual appliance on VMware vCenter; gathers VM performance data, disk usage, and host details without installing agent software.\n• Agent-based (AWS Application Discovery Agent): Installed on physical Linux/Windows servers; maps network connections, running processes, and inbound/outbound TCP dependencies.\n• Exports collected dependency data to AWS Migration Hub for migration wave planning.",
+    "keyTip": "Mapping deep server communication dependencies before migrating = Agent-based Application Discovery Service."
+  },
+  {
+    "id": "fc-mig-10",
+    "category": "Migration",
+    "topic": "AWS Snowball Edge Offline Data Validation",
+    "front": "How does AWS ensure data integrity and security when transferring petabytes via Snowball?",
+    "back": "• Hardware encryption: All data written to Snowball is automatically encrypted using 256-bit AES encryption with AWS KMS Customer Managed Keys.\n• Tamper-evident enclosure with integrated E-Ink shipping label that updates automatically to the destination AWS return address.\n• Hardware Trusted Platform Module (TPM) chip validates hardware and software integrity upon return to the AWS data center.\n• Automatically performs secure cryptographic erasure of all drives in compliance with NIST 800-88 guidelines after loading into S3.",
+    "keyTip": "Snowball data is always encrypted at rest using 256-bit AES KMS keys and wiped with NIST 800-88 standards."
+  }
+]

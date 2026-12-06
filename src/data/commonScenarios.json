@@ -1,0 +1,524 @@
+[
+  {
+    "id": "rule-sec-01",
+    "domain": "Domain 1: Design Secure Architectures",
+    "topic": "Storage & Encryption",
+    "scenario": "Encrypt EBS volumes restored from unencrypted EBS snapshots",
+    "solution": "Copy the snapshot and enable encryption with a new symmetric CMK while creating an EBS volume using the snapshot.",
+    "keyService": "AWS KMS / EBS Encryption",
+    "keywords": [
+      "EBS",
+      "snapshot",
+      "encryption",
+      "CMK",
+      "KMS"
+    ]
+  },
+  {
+    "id": "rule-sec-02",
+    "domain": "Domain 1: Design Secure Architectures",
+    "topic": "Edge & DDoS Protection",
+    "scenario": "Limit the maximum number of requests from a single IP address to mitigate brute-force and DoS attacks",
+    "solution": "Create a rate-based rule in AWS WAF and configure the rate limit threshold (e.g. per 5-minute period).",
+    "keyService": "AWS WAF",
+    "keywords": [
+      "WAF",
+      "rate-based rule",
+      "IP rate limit",
+      "DDoS",
+      "brute force"
+    ]
+  },
+  {
+    "id": "rule-sec-03",
+    "domain": "Domain 1: Design Secure Architectures",
+    "topic": "S3 Access Control",
+    "scenario": "Grant the S3 bucket owner full access to all uploaded objects uploaded by external AWS accounts",
+    "solution": "Create a bucket policy that requires users to set the object's ACL to bucket-owner-full-control, or enforce S3 Object Ownership (Bucket owner enforced).",
+    "keyService": "Amazon S3",
+    "keywords": [
+      "S3",
+      "bucket owner full control",
+      "cross-account",
+      "bucket policy",
+      "ACL"
+    ]
+  },
+  {
+    "id": "rule-sec-04",
+    "domain": "Domain 1: Design Secure Architectures",
+    "topic": "S3 Data Protection",
+    "scenario": "Protect objects in an Amazon S3 bucket from accidental deletion or overwrite",
+    "solution": "Enable S3 Versioning and configure MFA Delete on the bucket (requires AWS CLI/SDK using root account).",
+    "keyService": "Amazon S3",
+    "keywords": [
+      "S3",
+      "Versioning",
+      "MFA Delete",
+      "deletion protection"
+    ]
+  },
+  {
+    "id": "rule-sec-05",
+    "domain": "Domain 1: Design Secure Architectures",
+    "topic": "IAM & Directory Services",
+    "scenario": "Access resources on both on-premises and AWS using on-premises credentials stored in Active Directory",
+    "solution": "Set up SAML 2.0-Based Federation by using Microsoft Active Directory Federation Service (AD FS) or AWS IAM Identity Center.",
+    "keyService": "IAM / Active Directory",
+    "keywords": [
+      "Active Directory",
+      "SAML 2.0",
+      "AD FS",
+      "SSO",
+      "Identity Center"
+    ]
+  },
+  {
+    "id": "rule-sec-06",
+    "domain": "Domain 1: Design Secure Architectures",
+    "topic": "Storage & Encryption",
+    "scenario": "Secure sensitive data stored in EC2 instance block storage with minimal performance overhead",
+    "solution": "Enable EBS Encryption on creation or set account-level default EBS encryption in the region.",
+    "keyService": "Amazon EBS",
+    "keywords": [
+      "EBS",
+      "EBS Encryption",
+      "KMS"
+    ]
+  },
+  {
+    "id": "rule-sec-07",
+    "domain": "Domain 1: Design Secure Architectures",
+    "topic": "S3 Data Protection",
+    "scenario": "Ensure data-in-transit and data-at-rest of the Amazon S3 bucket is always encrypted",
+    "solution": "Enforce HTTPS using aws:SecureTransport in the bucket policy, and enable S3 Server-Side Encryption (SSE-S3 or SSE-KMS).",
+    "keyService": "Amazon S3 / KMS",
+    "keywords": [
+      "S3",
+      "in-transit",
+      "at-rest",
+      "aws:SecureTransport",
+      "SSE-KMS"
+    ]
+  },
+  {
+    "id": "rule-sec-08",
+    "domain": "Domain 1: Design Secure Architectures",
+    "topic": "SSL/TLS & CDN",
+    "scenario": "Secure the web application by allowing multiple domains to serve SSL traffic over the same IP address",
+    "solution": "Use AWS Certificate Manager (ACM) to generate an SSL certificate, associate it with CloudFront distribution, and enable Server Name Indication (SNI).",
+    "keyService": "AWS Certificate Manager / CloudFront",
+    "keywords": [
+      "ACM",
+      "CloudFront",
+      "SNI",
+      "Server Name Indication",
+      "SSL"
+    ]
+  },
+  {
+    "id": "rule-sec-09",
+    "domain": "Domain 1: Design Secure Architectures",
+    "topic": "VPC Endpoints & Privacy",
+    "scenario": "Control and restrict access for several S3 buckets by using a gateway endpoint to allow access only to trusted buckets",
+    "solution": "Create an Amazon VPC Gateway Endpoint policy specifying the ARNs of trusted S3 buckets.",
+    "keyService": "VPC Gateway Endpoints",
+    "keywords": [
+      "VPC Endpoint",
+      "Gateway Endpoint",
+      "Endpoint Policy",
+      "S3"
+    ]
+  },
+  {
+    "id": "rule-sec-10",
+    "domain": "Domain 1: Design Secure Architectures",
+    "topic": "Governance & Compliance",
+    "scenario": "Enforce strict compliance by tracking all configuration changes made to any AWS resources",
+    "solution": "Set up AWS Config rules to monitor, record, and identify compliant vs non-compliant resources, with auto-remediation via SSM Automation.",
+    "keyService": "AWS Config",
+    "keywords": [
+      "AWS Config",
+      "compliance",
+      "configuration drift",
+      "remediation"
+    ]
+  },
+  {
+    "id": "rule-res-01",
+    "domain": "Domain 2: Design Resilient Architectures",
+    "topic": "Databases & DR",
+    "scenario": "Set up asynchronous data replication to another RDS DB instance hosted in a different AWS Region",
+    "solution": "Create an Amazon RDS Cross-Region Read Replica. For disaster recovery, promote the read replica to a standalone DB if the primary region fails.",
+    "keyService": "Amazon RDS",
+    "keywords": [
+      "RDS",
+      "Cross-Region",
+      "Read Replica",
+      "disaster recovery",
+      "asynchronous"
+    ]
+  },
+  {
+    "id": "rule-res-02",
+    "domain": "Domain 2: Design Resilient Architectures",
+    "topic": "High-Performance File Systems",
+    "scenario": "Parallel file system for 'hot' (frequently accessed) High-Performance Computing or Machine Learning data",
+    "solution": "Use Amazon FSx for Lustre linked to an Amazon S3 bucket for seamless high-throughput POSIX parallel processing.",
+    "keyService": "Amazon FSx for Lustre",
+    "keywords": [
+      "FSx for Lustre",
+      "HPC",
+      "parallel file system",
+      "hot data",
+      "S3"
+    ]
+  },
+  {
+    "id": "rule-res-03",
+    "domain": "Domain 2: Design Resilient Architectures",
+    "topic": "High Availability & Databases",
+    "scenario": "Implement synchronous data replication across Availability Zones with automatic failover in Amazon RDS",
+    "solution": "Enable Multi-AZ deployment in Amazon RDS. The standby replica in another AZ is updated synchronously (not accessible for queries).",
+    "keyService": "Amazon RDS Multi-AZ",
+    "keywords": [
+      "RDS",
+      "Multi-AZ",
+      "synchronous",
+      "failover",
+      "high availability"
+    ]
+  },
+  {
+    "id": "rule-res-04",
+    "domain": "Domain 2: Design Resilient Architectures",
+    "topic": "Storage & Archival",
+    "scenario": "Storage service to host 'cold' (infrequently accessed) archival data with low cost",
+    "solution": "Use Amazon S3 Glacier Flexible Retrieval (or Glacier Instant Retrieval if sub-second access is needed).",
+    "keyService": "Amazon S3 Glacier",
+    "keywords": [
+      "S3 Glacier",
+      "cold storage",
+      "archive",
+      "durability"
+    ]
+  },
+  {
+    "id": "rule-res-05",
+    "domain": "Domain 2: Design Resilient Architectures",
+    "topic": "Disaster Recovery & Databases",
+    "scenario": "Set up a relational database and disaster recovery plan with RPO <= 1 second and RTO < 1 minute",
+    "solution": "Use Amazon Aurora Global Database. Storage-based replication provides sub-second replication latency across up to 5 regions and fast failover.",
+    "keyService": "Amazon Aurora Global Database",
+    "keywords": [
+      "Aurora Global Database",
+      "RPO 1 second",
+      "RTO 1 minute",
+      "cross-region DR"
+    ]
+  },
+  {
+    "id": "rule-res-06",
+    "domain": "Domain 2: Design Resilient Architectures",
+    "topic": "Monitoring & Alerting",
+    "scenario": "Monitor database metrics and send automated email/SMS notifications when a specific threshold is breached",
+    "solution": "Create an Amazon CloudWatch Alarm for the RDS metric and configure an Amazon SNS topic as the alarm action.",
+    "keyService": "Amazon CloudWatch & SNS",
+    "keywords": [
+      "CloudWatch Alarm",
+      "SNS",
+      "notification",
+      "metrics threshold"
+    ]
+  },
+  {
+    "id": "rule-res-07",
+    "domain": "Domain 2: Design Resilient Architectures",
+    "topic": "DNS & Disaster Recovery",
+    "scenario": "Set up automated DNS failover to a static backup website if the primary web application fails",
+    "solution": "Use Amazon Route 53 with Failover routing policy and health checks, pointing the secondary record to an S3 static website bucket or CloudFront distribution.",
+    "keyService": "Amazon Route 53",
+    "keywords": [
+      "Route 53",
+      "Failover Routing",
+      "Health Check",
+      "S3 static website"
+    ]
+  },
+  {
+    "id": "rule-res-08",
+    "domain": "Domain 2: Design Resilient Architectures",
+    "topic": "Storage Lifecycle & Backups",
+    "scenario": "Implement automated scheduled backups and retention for all company EBS volumes across EC2",
+    "solution": "Use Amazon Data Lifecycle Manager (DLM) or AWS Backup to automate EBS snapshot creation and deletion based on resource tags.",
+    "keyService": "Amazon Data Lifecycle Manager (DLM)",
+    "keywords": [
+      "Data Lifecycle Manager",
+      "DLM",
+      "EBS snapshot",
+      "AWS Backup",
+      "automation"
+    ]
+  },
+  {
+    "id": "rule-res-09",
+    "domain": "Domain 2: Design Resilient Architectures",
+    "topic": "OS & Instance Monitoring",
+    "scenario": "Monitor internal OS metrics such as available swap space or memory utilization of EC2 instances",
+    "solution": "Install the Amazon CloudWatch Agent on the instance and monitor the SwapUtilization and mem_used_percent metrics.",
+    "keyService": "CloudWatch Agent",
+    "keywords": [
+      "CloudWatch Agent",
+      "SwapUtilization",
+      "memory",
+      "custom metrics"
+    ]
+  },
+  {
+    "id": "rule-perf-01",
+    "domain": "Domain 3: High-Performing Architectures",
+    "topic": "Decoupling & Messaging",
+    "scenario": "Implement a fanout messaging architecture where a single event is delivered to multiple independent processing queues",
+    "solution": "Create an Amazon SNS topic with message filtering policies, and subscribe multiple Amazon SQS queues to the SNS topic.",
+    "keyService": "Amazon SNS + Amazon SQS",
+    "keywords": [
+      "SNS fanout",
+      "SQS",
+      "pub/sub",
+      "message filtering",
+      "decoupling"
+    ]
+  },
+  {
+    "id": "rule-perf-02",
+    "domain": "Domain 3: High-Performing Architectures",
+    "topic": "Databases & Read Scaling",
+    "scenario": "Relational database with read replication latency guaranteed strictly under 1 second",
+    "solution": "Use Amazon Aurora with cross-region replicas or Aurora cluster replicas (dedicated shared distributed storage engine).",
+    "keyService": "Amazon Aurora",
+    "keywords": [
+      "Aurora",
+      "sub-second replication",
+      "read replica",
+      "shared storage"
+    ]
+  },
+  {
+    "id": "rule-perf-03",
+    "domain": "Domain 3: High-Performing Architectures",
+    "topic": "Load Balancing & Gaming/VoIP",
+    "scenario": "Elastic Load Balancer handling ultra-low latency UDP/TCP traffic for gaming or VoIP servers worldwide",
+    "solution": "Use Network Load Balancer (NLB), which operates at Layer 4, handles millions of requests/sec with ultra-low latency, and supports UDP & TCP.",
+    "keyService": "Network Load Balancer (NLB)",
+    "keywords": [
+      "Network Load Balancer",
+      "NLB",
+      "UDP",
+      "TCP",
+      "Layer 4",
+      "low latency"
+    ]
+  },
+  {
+    "id": "rule-perf-04",
+    "domain": "Domain 3: High-Performing Architectures",
+    "topic": "OS-Level Compute Metrics",
+    "scenario": "Monitor memory utilization and disk space utilization inside an EC2 instance",
+    "solution": "Install and configure the unified CloudWatch Agent (EC2 standard CloudWatch metrics only capture hypervisor-level CPU, Network, Disk I/O).",
+    "keyService": "CloudWatch Agent",
+    "keywords": [
+      "CloudWatch Agent",
+      "memory utilization",
+      "disk space",
+      "OS metrics"
+    ]
+  },
+  {
+    "id": "rule-perf-05",
+    "domain": "Domain 3: High-Performing Architectures",
+    "topic": "S3 Big Data Queries",
+    "scenario": "Retrieve a small subset of columns/rows from a massive 10 GB CSV or Parquet file stored in Amazon S3",
+    "solution": "Use Amazon Athena over columnar Apache Parquet/ORC with S3 Partitioning to run serverless SQL column projection directly on S3 objects, slashing scanned bytes and latency.",
+    "keyService": "Amazon Athena",
+    "keywords": [
+      "Amazon Athena",
+      "CSV",
+      "Parquet",
+      "SQL",
+      "data reduction"
+    ]
+  },
+  {
+    "id": "rule-perf-06",
+    "domain": "Domain 3: High-Performing Architectures",
+    "topic": "High-Throughput Ingestion",
+    "scenario": "Upload a very large file (> 100 MB up to 5 TB) to an S3 bucket reliably over high-bandwidth network",
+    "solution": "Use the Amazon S3 Multipart Upload API (mandatory for objects > 5 GB, recommended for objects > 100 MB).",
+    "keyService": "Amazon S3 Multipart Upload",
+    "keywords": [
+      "Multipart Upload",
+      "S3",
+      "large files",
+      "concurrency",
+      "resume"
+    ]
+  },
+  {
+    "id": "rule-perf-07",
+    "domain": "Domain 3: High-Performing Architectures",
+    "topic": "NoSQL Acceleration",
+    "scenario": "Improve DynamoDB application read performance from single-digit milliseconds to sub-millisecond (microseconds) without changing application query logic",
+    "solution": "Deploy Amazon DynamoDB Accelerator (DAX), an in-memory hardware cache cluster seamlessly integrated with DynamoDB API SDKs.",
+    "keyService": "DynamoDB Accelerator (DAX)",
+    "keywords": [
+      "DAX",
+      "DynamoDB",
+      "microseconds",
+      "in-memory cache"
+    ]
+  },
+  {
+    "id": "rule-perf-08",
+    "domain": "Domain 3: High-Performing Architectures",
+    "topic": "Instance Bootstrap & Metadata",
+    "scenario": "Retrieve an EC2 instance ID, public IP address, AMI ID, and security groups from within an EC2 script",
+    "solution": "Query the Instance Metadata Service (IMDSv2) via HTTP token-based requests at http://169.254.169.254/latest/meta-data/.",
+    "keyService": "EC2 Instance Metadata (IMDSv2)",
+    "keywords": [
+      "169.254.169.254",
+      "meta-data",
+      "IMDSv2",
+      "instance ID",
+      "token"
+    ]
+  },
+  {
+    "id": "rule-perf-09",
+    "domain": "Domain 3: High-Performing Architectures",
+    "topic": "Global DNS Routing",
+    "scenario": "Route international user traffic to localized resources based on the geographical location of the requesting client",
+    "solution": "Use Amazon Route 53 Geolocation Routing policy (or Geoproximity routing policy if using Route 53 Traffic Flow bias).",
+    "keyService": "Amazon Route 53",
+    "keywords": [
+      "Route 53",
+      "Geolocation Routing",
+      "Geoproximity",
+      "traffic routing"
+    ]
+  },
+  {
+    "id": "rule-cost-01",
+    "domain": "Domain 4: Design Cost-Optimized Architectures",
+    "topic": "Auto Scaling & Elasticity",
+    "scenario": "Eliminate resource over-provisioning for a dynamic web application with changing traffic patterns throughout the day",
+    "solution": "Configure a Target Tracking Scaling policy in Auto Scaling group (e.g. maintaining average CPU at 60% or ALB target request count).",
+    "keyService": "EC2 Auto Scaling",
+    "keywords": [
+      "Target Tracking",
+      "Auto Scaling",
+      "cost optimization",
+      "dynamic capacity"
+    ]
+  },
+  {
+    "id": "rule-cost-02",
+    "domain": "Domain 4: Design Cost-Optimized Architectures",
+    "topic": "Hybrid Tape Migration",
+    "scenario": "Legacy tape backup solution where backups must be preserved for 7 to 10 years for compliance at lowest possible cost",
+    "solution": "Deploy AWS Storage Gateway Tape Gateway (VTL) to back up tape archives directly to Amazon S3 Glacier Deep Archive.",
+    "keyService": "AWS Storage Gateway (Tape Gateway)",
+    "keywords": [
+      "Storage Gateway",
+      "Tape Gateway",
+      "VTL",
+      "Glacier Deep Archive",
+      "compliance"
+    ]
+  },
+  {
+    "id": "rule-cost-03",
+    "domain": "Domain 4: Design Cost-Optimized Architectures",
+    "topic": "Large-Scale Data Migration",
+    "scenario": "Accelerate the transfer of hundreds of terabytes of historical files from on-premises to AWS over the Internet cost-effectively",
+    "solution": "Deploy AWS DataSync with an on-premises agent directly targeting Amazon S3 Glacier Flexible Retrieval or Glacier Deep Archive.",
+    "keyService": "AWS DataSync",
+    "keywords": [
+      "DataSync",
+      "Glacier Deep Archive",
+      "on-premises transfer",
+      "automated sync"
+    ]
+  },
+  {
+    "id": "rule-cost-04",
+    "domain": "Domain 4: Design Cost-Optimized Architectures",
+    "topic": "Global Content Delivery",
+    "scenario": "Globally deliver static content, images, and video assets to worldwide users with minimal latency and reduced S3 egress fees",
+    "solution": "Store master assets in Amazon S3 and create an Amazon CloudFront distribution, benefiting from edge caching and discounted CloudFront-to-S3 egress.",
+    "keyService": "Amazon CloudFront + S3",
+    "keywords": [
+      "CloudFront",
+      "S3 origin",
+      "edge caching",
+      "egress discount"
+    ]
+  },
+  {
+    "id": "rule-cost-05",
+    "domain": "Domain 4: Design Cost-Optimized Architectures",
+    "topic": "Compute Pricing Models",
+    "scenario": "Steady-state enterprise web application running continuously 24/7 on 4 EC2 instances for 3 years with predictable CPU",
+    "solution": "Purchase EC2 Reserved Instances (Standard RI for up to 72% discount or EC2 Instance Savings Plans) for a 3-year term.",
+    "keyService": "EC2 Reserved Instances / Savings Plans",
+    "keywords": [
+      "Reserved Instances",
+      "Savings Plans",
+      "predictable CPU",
+      "3 years",
+      "discount"
+    ]
+  },
+  {
+    "id": "rule-cost-06",
+    "domain": "Domain 4: Design Cost-Optimized Architectures",
+    "topic": "S3 Storage Optimization",
+    "scenario": "Cost-effective storage strategy for S3 objects that are accessed only once or twice a month after the initial 30 days",
+    "solution": "Create an Amazon S3 Lifecycle policy to transition objects from S3 Standard to S3 Standard-IA at 30 days, and to Glacier at 90 days.",
+    "keyService": "Amazon S3 Lifecycle",
+    "keywords": [
+      "S3 Lifecycle",
+      "Standard-IA",
+      "transition",
+      "cost optimization"
+    ]
+  },
+  {
+    "id": "rule-cost-07",
+    "domain": "Domain 4: Design Cost-Optimized Architectures",
+    "topic": "Data Transfer Ingress/Egress",
+    "scenario": "Minimize data transfer charges between distributed EC2 application worker instances communicating with each other",
+    "solution": "Deploy EC2 instances within the same Availability Zone (using private IPs), or within the same Region. Avoid cross-region data transfer ($0.02/GB).",
+    "keyService": "AWS Networking & VPC",
+    "keywords": [
+      "data transfer",
+      "same AZ",
+      "private IP",
+      "cross-region egress cost"
+    ]
+  },
+  {
+    "id": "rule-cost-08",
+    "domain": "Domain 4: Design Cost-Optimized Architectures",
+    "topic": "SSL/TLS Certificate Management",
+    "scenario": "Acquire and manage public SSL/TLS certificates for CloudFront and ALB without recurring certificate renewal and management costs",
+    "solution": "Provision free public certificates with automatic renewal using AWS Certificate Manager (ACM).",
+    "keyService": "AWS Certificate Manager (ACM)",
+    "keywords": [
+      "ACM",
+      "SSL/TLS",
+      "free certificates",
+      "automatic renewal",
+      "ALB"
+    ]
+  }
+]

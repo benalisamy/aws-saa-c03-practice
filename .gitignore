@@ -1,0 +1,55 @@
+# Dependencies & build artifacts
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Environment & credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Personal files & course documents
+*.pdf
+*.docx
+*.doc
+*.pptx
+*.xlsx
+cv_*
+AWS practitioner/
+
+# Internal AI tooling, knowledge graph & audit logs
+.agents/
+graphify-out/
+scratch/
+AUDIT_360_*.md
+REAUDIT_POST_CORRECTIFS*.md
+
+# Legacy & one-off scripts (keep only the active exam pipeline)
+scripts/*
+!scripts/exam_pipeline.py
+!scripts/build_zero_bias_exam_bank.py
+!scripts/catalog_domain1.py
+!scripts/catalog_domain2.py
+!scripts/catalog_domain3.py
+!scripts/catalog_domain4.py
+!scripts/multichoice_catalog.py
+!scripts/run_audit.py
+!scripts/simulate_pattern_bot.py
+!scripts/deep_objective_audit.py
+
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Logs, OS & editor files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
