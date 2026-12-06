@@ -47,7 +47,19 @@ An editorial, distraction-free practice workspace for the **AWS Certified Soluti
 - Node.js 18+ and npm
 - Python 3.10+ *(optional, only needed to regenerate or audit the question bank)*
 
-### Run Locally
+### Run with Docker (No Node.js Required)
+
+```bash
+docker compose up -d --build
+```
+
+Then open **http://localhost:8080** in your browser. To stop the container:
+
+```bash
+docker compose down
+```
+
+### Run Locally (Node.js)
 ```bash
 npm install
 npm run dev
@@ -88,4 +100,5 @@ python scripts/deep_objective_audit.py
 ## Tech Stack
 
 - **Frontend**: React 18, Vite 6, Tailwind CSS 3, Lucide React, Canvas Confetti
+- **Container**: Multi-stage non-root Docker image (`node:20-alpine` builder + `nginxinc/nginx-unprivileged:1.27-alpine`)
 - **Tooling & Auditing**: Python 3 modular catalog generator and psychometric bias test suite

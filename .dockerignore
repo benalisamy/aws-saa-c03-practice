@@ -1,0 +1,23 @@
+.git
+.gitignore
+node_modules
+dist
+dist-ssr
+.agents
+graphify-out
+scratch
+scripts
+AWS practitioner
+*.pdf
+*.docx
+*.doc
+*.pptx
+*.xlsx
+cv_*
+AUDIT_360_*.md
+REAUDIT_POST_CORRECTIFS*.md
+*.log
+.env
+.env.*
+.vscode
+.idea

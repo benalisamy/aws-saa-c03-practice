@@ -1,0 +1,10 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: aws-saa-c03-practice:latest
+    container_name: aws-saa-c03-practice
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    restart: unless-stopped
